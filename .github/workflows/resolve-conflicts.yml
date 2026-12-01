@@ -5,7 +5,7 @@ on:
 
 jobs:
   resolve:
-    uses: elastic/clients-team-automations/.github/workflows/ai-backport-resolver.yml@e1f9f004bf69bc295529417b002270216be143e9 # main
+    uses: elastic/clients-team-automations/.github/workflows/ai-backport-resolver.yml@d88a564ddc9c9defc0c79a7c1ec51d497527da65 # main
     with:
       comment_body: ${{ github.event.comment.body }}
       comment_user: ${{ github.event.comment.user.login }}
