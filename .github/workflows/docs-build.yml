@@ -11,6 +11,6 @@ permissions:
   pull-requests: read
 jobs:
   build:
-    uses: elastic/docs-actions/.github/workflows/docs-build.yml@6ce1eb52f61355a4476d7b7e9fb5320feb053372 # v1
+    uses: elastic/docs-actions/.github/workflows/docs-build.yml@3541bc8a626329d74f17e1a5bfd994f0d332046d # v1
     with:
       enable-vale-linting: true
