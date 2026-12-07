@@ -34869,6 +34869,182 @@ export interface ProjectTagsTagsKeys {
 export type ProjectTagsTags = ProjectTagsTagsKeys
 & { [property: string]: string }
 
+export interface PrometheusQueryResult {
+  /** The type of the result: `vector` for an instant query, `matrix` for a range query. */
+  resultType: string
+  /** The result series. Sample values are JSON strings, including `NaN`, `+Inf` and `-Inf`. */
+  result: any[]
+}
+
+export interface PrometheusLabelValuesRequest extends RequestBase {
+  /** The name of the label. */
+  name: string
+  /** An index expression that restricts which indices are considered, for example `metrics-generic.prometheus-*`.
+    * If you omit it, the default expression `metrics-*` is used.
+    * Only indices with `index.mode: time_series` are considered. */
+  index?: IndexName
+  /** Repeated series selectors, for example `up{job="prometheus"}`. If you omit all of them, every series in the time range is considered. */
+  'match[]'?: string[]
+  /** The start of the time range, as an RFC 3339 timestamp or Unix time in seconds.
+    * Defaults to 24 hours before `end`. */
+  start?: string
+  /** The end of the time range, as an RFC 3339 timestamp or Unix time in seconds.
+    * Defaults to the current time. */
+  end?: string
+  /** The maximum number of label values to return. `0` means no limit from the request. */
+  limit?: integer
+  /** All values in `body` will be added to the request body. */
+  body?: string | { [key: string]: any } & { name?: never, index?: never, 'match[]'?: never, start?: never, end?: never, limit?: never }
+  /** All values in `querystring` will be added to the request querystring. */
+  querystring?: { [key: string]: any } & { name?: never, index?: never, 'match[]'?: never, start?: never, end?: never, limit?: never }
+}
+
+export interface PrometheusLabelValuesResponse {
+  /** The status of the request: `success`. */
+  status: string
+  /** The sorted label values. */
+  data: string[]
+  /** Warnings, such as a notice that the results were truncated because of `limit`. */
+  warnings?: string[]
+}
+
+export interface PrometheusLabelsRequest extends RequestBase {
+  /** An index expression that restricts which indices are considered, for example `metrics-generic.prometheus-*`.
+    * If you omit it, the default expression `metrics-*` is used.
+    * Only indices with `index.mode: time_series` are considered. */
+  index?: IndexName
+  /** Repeated series selectors, for example `up{job="prometheus"}`. If you omit all of them, every series in the time range is considered. */
+  'match[]'?: string[]
+  /** The start of the time range, as an RFC 3339 timestamp or Unix time in seconds.
+    * Defaults to 24 hours before `end`. */
+  start?: string
+  /** The end of the time range, as an RFC 3339 timestamp or Unix time in seconds.
+    * Defaults to the current time. */
+  end?: string
+  /** The maximum number of label names to return. `0` means no limit from the request. */
+  limit?: integer
+  /** All values in `body` will be added to the request body. */
+  body?: string | { [key: string]: any } & { index?: never, 'match[]'?: never, start?: never, end?: never, limit?: never }
+  /** All values in `querystring` will be added to the request querystring. */
+  querystring?: { [key: string]: any } & { index?: never, 'match[]'?: never, start?: never, end?: never, limit?: never }
+}
+
+export interface PrometheusLabelsResponse {
+  /** The status of the request: `success`. */
+  status: string
+  /** The sorted label names. */
+  data: string[]
+  /** Warnings, such as a notice that the results were truncated because of `limit`. */
+  warnings?: string[]
+}
+
+export interface PrometheusQueryRequest extends RequestBase {
+  /** An index expression that restricts which indices are considered, for example `metrics-generic.prometheus-*`.
+    * If you omit it, the default expression `metrics-*` is used.
+    * Only indices with `index.mode: time_series` are considered. */
+  index?: IndexName
+  /** The PromQL expression to evaluate. */
+  query: string
+  /** The evaluation instant, as an RFC 3339 timestamp or Unix time in seconds.
+    * Defaults to the current time. */
+  time?: string
+  /** The maximum number of series to return. `0` means no limit from the request. */
+  limit?: integer
+  /** The evaluation timeout, as a number of seconds or a duration such as `30s`.
+    * It must be positive and is capped by the `xpack.prometheus.query.timeout` cluster setting. */
+  timeout?: string
+  /** All values in `body` will be added to the request body. */
+  body?: string | { [key: string]: any } & { index?: never, query?: never, time?: never, limit?: never, timeout?: never }
+  /** All values in `querystring` will be added to the request querystring. */
+  querystring?: { [key: string]: any } & { index?: never, query?: never, time?: never, limit?: never, timeout?: never }
+}
+
+export interface PrometheusQueryResponse {
+  /** The status of the request: `success`. */
+  status: string
+  data: PrometheusQueryResult
+  /** Warnings, such as a notice that the results were truncated because of `limit`. */
+  warnings?: string[]
+}
+
+export interface PrometheusQueryRangeRequest extends RequestBase {
+  /** An index expression that restricts which indices are considered, for example `metrics-generic.prometheus-*`.
+    * If you omit it, the default expression `metrics-*` is used.
+    * Only indices with `index.mode: time_series` are considered. */
+  index?: IndexName
+  /** The PromQL expression to evaluate. */
+  query: string
+  /** The start of the range, as an RFC 3339 timestamp or Unix time in seconds. */
+  start: string
+  /** The end of the range, as an RFC 3339 timestamp or Unix time in seconds. */
+  end: string
+  /** The resolution between samples, as a number of seconds or a duration such as `30s` or `1h30m`. */
+  step: string
+  /** The maximum number of series to return. `0` means no limit from the request. */
+  limit?: integer
+  /** The evaluation timeout, as a number of seconds or a duration such as `30s`.
+    * It must be positive and is capped by the `xpack.prometheus.query.timeout` cluster setting. */
+  timeout?: string
+  /** All values in `body` will be added to the request body. */
+  body?: string | { [key: string]: any } & { index?: never, query?: never, start?: never, end?: never, step?: never, limit?: never, timeout?: never }
+  /** All values in `querystring` will be added to the request querystring. */
+  querystring?: { [key: string]: any } & { index?: never, query?: never, start?: never, end?: never, step?: never, limit?: never, timeout?: never }
+}
+
+export interface PrometheusQueryRangeResponse {
+  /** The status of the request: `success`. */
+  status: string
+  data: PrometheusQueryResult
+  /** Warnings, such as a notice that the results were truncated because of `limit`. */
+  warnings?: string[]
+}
+
+export type PrometheusRemoteWritePrometheusWriteMessage = ArrayBuffer
+
+export interface PrometheusRemoteWriteRequest extends RequestBase {
+  /** The data stream dataset. The value is sanitized rather than rejected. */
+  dataset?: string
+  /** The data stream namespace. The value is sanitized rather than rejected. */
+  namespace?: string
+  write_message: PrometheusRemoteWritePrometheusWriteMessage
+  /** All values in `body` will be added to the request body. */
+  body?: string | { [key: string]: any } & { dataset?: never, namespace?: never, write_message?: never }
+  /** All values in `querystring` will be added to the request querystring. */
+  querystring?: { [key: string]: any } & { dataset?: never, namespace?: never, write_message?: never }
+}
+
+export type PrometheusRemoteWriteResponse = boolean
+
+export interface PrometheusSeriesRequest extends RequestBase {
+  /** An index expression that restricts which indices are considered, for example `metrics-generic.prometheus-*`.
+    * If you omit it, the default expression `metrics-*` is used.
+    * Only indices with `index.mode: time_series` are considered. */
+  index?: IndexName
+  /** Repeated series selectors, for example `up{job="prometheus"}`. At least one is required. */
+  'match[]': string[]
+  /** The start of the time range, as an RFC 3339 timestamp or Unix time in seconds.
+    * Defaults to 24 hours before `end`. */
+  start?: string
+  /** The end of the time range, as an RFC 3339 timestamp or Unix time in seconds.
+    * Defaults to the current time. */
+  end?: string
+  /** The maximum number of series to return. `0` means no limit from the request. */
+  limit?: integer
+  /** All values in `body` will be added to the request body. */
+  body?: string | { [key: string]: any } & { index?: never, 'match[]'?: never, start?: never, end?: never, limit?: never }
+  /** All values in `querystring` will be added to the request querystring. */
+  querystring?: { [key: string]: any } & { index?: never, 'match[]'?: never, start?: never, end?: never, limit?: never }
+}
+
+export interface PrometheusSeriesResponse {
+  /** The status of the request: `success`. */
+  status: string
+  /** The label sets of the matching series. */
+  data: Array<Record<string, string>>
+  /** Warnings, such as a notice that the results were truncated because of `limit`. */
+  warnings?: string[]
+}
+
 export interface QueryRulesQueryRule {
   /** A unique identifier for the rule. */
   rule_id: Id
