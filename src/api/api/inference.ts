@@ -36,7 +36,7 @@ export default class Inference {
           'inference_id'
         ],
         body: [
-          'chat_completion_request'
+          'chat_completion'
         ],
         query: [
           'timeout'
@@ -47,7 +47,7 @@ export default class Inference {
           'inference_id'
         ],
         body: [
-          'chat_completion_request'
+          'chat_completion'
         ],
         query: [
           'timeout'
@@ -663,7 +663,7 @@ export default class Inference {
       },
       acceptedParams: {
         path: ['inference_id'],
-        body: ['chat_completion_request'],
+        body: ['chat_completion'],
         query: ['timeout']
       }
     }
@@ -715,7 +715,7 @@ export default class Inference {
       },
       acceptedParams: {
         path: ['inference_id'],
-        body: ['chat_completion_request'],
+        body: ['chat_completion'],
         query: ['timeout']
       }
     }

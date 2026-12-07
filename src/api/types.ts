@@ -1829,7 +1829,7 @@ export interface MgetResponse<TDocument = unknown> {
 export type MgetResponseItem<TDocument = unknown> = GetGetResult<TDocument> | MgetMultiGetError
 
 export interface MsearchMultiSearchItem<TDocument = unknown> extends SearchResponseBody<TDocument> {
-  status?: integer
+  status: integer
 }
 
 export interface MsearchMultiSearchResult<TDocument = unknown, TAggregations = Record<AggregateName, AggregationsAggregate>> {
@@ -5893,6 +5893,9 @@ export interface TextSimilarityReranker extends RetrieverBase {
   inference_text: string
   /** The document field to be used for text similarity comparisons. This field should contain the text that will be evaluated against the inference_text. */
   field: string
+  /** Whether to return the documents from the nested retriever as they are, without reranking them, if the reranking fails.
+    * If `false`, a reranking failure fails the request. */
+  allow_rerank_failures?: boolean
   /** Whether to rescore on only the best matching chunks. */
   chunk_rescorer?: ChunkRescorer
 }
@@ -8091,7 +8094,7 @@ export interface AggregationsWeightedAverageValue {
 export interface AggregationsWeightedAvgAggregate extends AggregationsSingleMetricAggregateBase {
 }
 
-export type AnalysisAnalyzer = AnalysisCustomAnalyzer | AnalysisFingerprintAnalyzer | AnalysisKeywordAnalyzer | AnalysisNoriAnalyzer | AnalysisPatternAnalyzer | AnalysisSimpleAnalyzer | AnalysisStandardAnalyzer | AnalysisStopAnalyzer | AnalysisWhitespaceAnalyzer | AnalysisIcuAnalyzer | AnalysisKuromojiAnalyzer | AnalysisSnowballAnalyzer | AnalysisArabicAnalyzer | AnalysisArmenianAnalyzer | AnalysisBasqueAnalyzer | AnalysisBengaliAnalyzer | AnalysisBrazilianAnalyzer | AnalysisBulgarianAnalyzer | AnalysisCatalanAnalyzer | AnalysisChineseAnalyzer | AnalysisCjkAnalyzer | AnalysisCzechAnalyzer | AnalysisDanishAnalyzer | AnalysisDutchAnalyzer | AnalysisEnglishAnalyzer | AnalysisEstonianAnalyzer | AnalysisFinnishAnalyzer | AnalysisFrenchAnalyzer | AnalysisGalicianAnalyzer | AnalysisGermanAnalyzer | AnalysisGreekAnalyzer | AnalysisHindiAnalyzer | AnalysisHungarianAnalyzer | AnalysisIndonesianAnalyzer | AnalysisIrishAnalyzer | AnalysisItalianAnalyzer | AnalysisLatvianAnalyzer | AnalysisLithuanianAnalyzer | AnalysisNorwegianAnalyzer | AnalysisPersianAnalyzer | AnalysisPortugueseAnalyzer | AnalysisRomanianAnalyzer | AnalysisRussianAnalyzer | AnalysisSerbianAnalyzer | AnalysisSoraniAnalyzer | AnalysisSpanishAnalyzer | AnalysisSwedishAnalyzer | AnalysisTurkishAnalyzer | AnalysisThaiAnalyzer
+export type AnalysisAnalyzer = AnalysisCustomAnalyzer | AnalysisFingerprintAnalyzer | AnalysisKeywordAnalyzer | AnalysisNoriAnalyzer | AnalysisPatternAnalyzer | AnalysisSimpleAnalyzer | AnalysisStandardAnalyzer | AnalysisStopAnalyzer | AnalysisWhitespaceAnalyzer | AnalysisIcuAnalyzer | AnalysisPolishAnalyzer | AnalysisKuromojiAnalyzer | AnalysisSmartcnAnalyzer | AnalysisSnowballAnalyzer | AnalysisArabicAnalyzer | AnalysisArmenianAnalyzer | AnalysisBasqueAnalyzer | AnalysisBengaliAnalyzer | AnalysisBrazilianAnalyzer | AnalysisBulgarianAnalyzer | AnalysisCatalanAnalyzer | AnalysisChineseAnalyzer | AnalysisCjkAnalyzer | AnalysisCzechAnalyzer | AnalysisDanishAnalyzer | AnalysisDutchAnalyzer | AnalysisEnglishAnalyzer | AnalysisEstonianAnalyzer | AnalysisFinnishAnalyzer | AnalysisFrenchAnalyzer | AnalysisGalicianAnalyzer | AnalysisGermanAnalyzer | AnalysisGreekAnalyzer | AnalysisHindiAnalyzer | AnalysisHungarianAnalyzer | AnalysisIndonesianAnalyzer | AnalysisIrishAnalyzer | AnalysisItalianAnalyzer | AnalysisLatvianAnalyzer | AnalysisLithuanianAnalyzer | AnalysisNorwegianAnalyzer | AnalysisPersianAnalyzer | AnalysisPortugueseAnalyzer | AnalysisRomanianAnalyzer | AnalysisRussianAnalyzer | AnalysisSerbianAnalyzer | AnalysisSoraniAnalyzer | AnalysisSpanishAnalyzer | AnalysisSwedishAnalyzer | AnalysisTurkishAnalyzer | AnalysisThaiAnalyzer | AnalysisUkrainianAnalyzer
 
 export interface AnalysisApostropheTokenFilter extends AnalysisTokenFilterBase {
   type: 'apostrophe'
@@ -8101,6 +8104,8 @@ export interface AnalysisArabicAnalyzer {
   type: 'arabic'
   stopwords?: AnalysisStopWords
   stopwords_path?: string
+  /** If `true`, stop word matching is case insensitive. */
+  stopwords_case?: boolean
   stem_exclusion?: string[]
 }
 
@@ -8116,6 +8121,8 @@ export interface AnalysisArmenianAnalyzer {
   type: 'armenian'
   stopwords?: AnalysisStopWords
   stopwords_path?: string
+  /** If `true`, stop word matching is case insensitive. */
+  stopwords_case?: boolean
   stem_exclusion?: string[]
 }
 
@@ -8129,6 +8136,8 @@ export interface AnalysisBasqueAnalyzer {
   type: 'basque'
   stopwords?: AnalysisStopWords
   stopwords_path?: string
+  /** If `true`, stop word matching is case insensitive. */
+  stopwords_case?: boolean
   stem_exclusion?: string[]
 }
 
@@ -8136,6 +8145,8 @@ export interface AnalysisBengaliAnalyzer {
   type: 'bengali'
   stopwords?: AnalysisStopWords
   stopwords_path?: string
+  /** If `true`, stop word matching is case insensitive. */
+  stopwords_case?: boolean
   stem_exclusion?: string[]
 }
 
@@ -8147,6 +8158,8 @@ export interface AnalysisBrazilianAnalyzer {
   type: 'brazilian'
   stopwords?: AnalysisStopWords
   stopwords_path?: string
+  /** If `true`, stop word matching is case insensitive. */
+  stopwords_case?: boolean
 }
 
 export interface AnalysisBrazilianStemTokenFilter extends AnalysisTokenFilterBase {
@@ -8157,6 +8170,8 @@ export interface AnalysisBulgarianAnalyzer {
   type: 'bulgarian'
   stopwords?: AnalysisStopWords
   stopwords_path?: string
+  /** If `true`, stop word matching is case insensitive. */
+  stopwords_case?: boolean
   stem_exclusion?: string[]
 }
 
@@ -8164,6 +8179,8 @@ export interface AnalysisCatalanAnalyzer {
   type: 'catalan'
   stopwords?: AnalysisStopWords
   stopwords_path?: string
+  /** If `true`, stop word matching is case insensitive. */
+  stopwords_case?: boolean
   stem_exclusion?: string[]
 }
 
@@ -8183,7 +8200,9 @@ export interface AnalysisCharGroupTokenizer extends AnalysisTokenizerBase {
 
 export interface AnalysisChineseAnalyzer {
   type: 'chinese'
+  /** Ignored by Elasticsearch. The analyzer always uses the English stop words. */
   stopwords?: AnalysisStopWords
+  /** Ignored by Elasticsearch. The analyzer always uses the English stop words. */
   stopwords_path?: string
 }
 
@@ -8191,6 +8210,8 @@ export interface AnalysisCjkAnalyzer {
   type: 'cjk'
   stopwords?: AnalysisStopWords
   stopwords_path?: string
+  /** If `true`, stop word matching is case insensitive. */
+  stopwords_case?: boolean
 }
 
 export type AnalysisCjkBigramIgnoredScript = 'han' | 'hangul' | 'hiragana' | 'katakana'
@@ -8219,8 +8240,9 @@ export interface AnalysisClassicTokenizer extends AnalysisTokenizerBase {
 export interface AnalysisCommonGramsTokenFilter extends AnalysisTokenFilterBase {
   type: 'common_grams'
   /** A list of tokens. The filter generates bigrams for these tokens.
+    * Also accepts a single token, or a predefined stop words list like `_english_`.
     * Either this or the `common_words_path` parameter is required. */
-  common_words?: string[]
+  common_words?: string | string[]
   /** Path to a file containing a list of tokens. The filter generates bigrams for these tokens.
     * This path must be absolute or relative to the `config` location. The file must be UTF-8 encoded. Each token in the file must be separated by a line break.
     * Either this or the `common_words` parameter is required. */
@@ -8279,6 +8301,8 @@ export interface AnalysisCzechAnalyzer {
   type: 'czech'
   stopwords?: AnalysisStopWords
   stopwords_path?: string
+  /** If `true`, stop word matching is case insensitive. */
+  stopwords_case?: boolean
   stem_exclusion?: string[]
 }
 
@@ -8290,6 +8314,8 @@ export interface AnalysisDanishAnalyzer {
   type: 'danish'
   stopwords?: AnalysisStopWords
   stopwords_path?: string
+  /** If `true`, stop word matching is case insensitive. */
+  stopwords_case?: boolean
 }
 
 export interface AnalysisDecimalDigitTokenFilter extends AnalysisTokenFilterBase {
@@ -8314,6 +8340,8 @@ export interface AnalysisDutchAnalyzer {
   type: 'dutch'
   stopwords?: AnalysisStopWords
   stopwords_path?: string
+  /** If `true`, stop word matching is case insensitive. */
+  stopwords_case?: boolean
   stem_exclusion?: string[]
 }
 
@@ -8347,8 +8375,9 @@ export interface AnalysisElisionTokenFilter extends AnalysisTokenFilterBase {
   type: 'elision'
   /** List of elisions to remove.
     * To be removed, the elision must be at the beginning of a token and be immediately followed by an apostrophe. Both the elision and apostrophe are removed.
+    * Also accepts a single elision.
     * For custom `elision` filters, either this parameter or `articles_path` must be specified. */
-  articles?: string[]
+  articles?: string | string[]
   /** Path to a file that contains a list of elisions to remove.
     * This path must be absolute or relative to the `config` location, and the file must be UTF-8 encoded. Each elision in the file must be separated by a line break.
     * To be removed, the elision must be at the beginning of a token and be immediately followed by an apostrophe. Both the elision and apostrophe are removed.
@@ -8362,6 +8391,8 @@ export interface AnalysisEnglishAnalyzer {
   type: 'english'
   stopwords?: AnalysisStopWords
   stopwords_path?: string
+  /** If `true`, stop word matching is case insensitive. */
+  stopwords_case?: boolean
   stem_exclusion?: string[]
 }
 
@@ -8369,6 +8400,8 @@ export interface AnalysisEstonianAnalyzer {
   type: 'estonian'
   stopwords?: AnalysisStopWords
   stopwords_path?: string
+  /** If `true`, stop word matching is case insensitive. */
+  stopwords_case?: boolean
 }
 
 export interface AnalysisFingerprintAnalyzer {
@@ -8385,6 +8418,8 @@ export interface AnalysisFingerprintAnalyzer {
   stopwords?: AnalysisStopWords
   /** The path to a file containing stop words. */
   stopwords_path?: string
+  /** If `true`, stop word matching is case insensitive. */
+  stopwords_case?: boolean
 }
 
 export interface AnalysisFingerprintTokenFilter extends AnalysisTokenFilterBase {
@@ -8399,6 +8434,8 @@ export interface AnalysisFinnishAnalyzer {
   type: 'finnish'
   stopwords?: AnalysisStopWords
   stopwords_path?: string
+  /** If `true`, stop word matching is case insensitive. */
+  stopwords_case?: boolean
   stem_exclusion?: string[]
 }
 
@@ -8410,6 +8447,8 @@ export interface AnalysisFrenchAnalyzer {
   type: 'french'
   stopwords?: AnalysisStopWords
   stopwords_path?: string
+  /** If `true`, stop word matching is case insensitive. */
+  stopwords_case?: boolean
   stem_exclusion?: string[]
 }
 
@@ -8421,6 +8460,8 @@ export interface AnalysisGalicianAnalyzer {
   type: 'galician'
   stopwords?: AnalysisStopWords
   stopwords_path?: string
+  /** If `true`, stop word matching is case insensitive. */
+  stopwords_case?: boolean
   stem_exclusion?: string[]
 }
 
@@ -8428,6 +8469,8 @@ export interface AnalysisGermanAnalyzer {
   type: 'german'
   stopwords?: AnalysisStopWords
   stopwords_path?: string
+  /** If `true`, stop word matching is case insensitive. */
+  stopwords_case?: boolean
   stem_exclusion?: string[]
 }
 
@@ -8443,12 +8486,16 @@ export interface AnalysisGreekAnalyzer {
   type: 'greek'
   stopwords?: AnalysisStopWords
   stopwords_path?: string
+  /** If `true`, stop word matching is case insensitive. */
+  stopwords_case?: boolean
 }
 
 export interface AnalysisHindiAnalyzer {
   type: 'hindi'
   stopwords?: AnalysisStopWords
   stopwords_path?: string
+  /** If `true`, stop word matching is case insensitive. */
+  stopwords_case?: boolean
   stem_exclusion?: string[]
 }
 
@@ -8465,6 +8512,8 @@ export interface AnalysisHungarianAnalyzer {
   type: 'hungarian'
   stopwords?: AnalysisStopWords
   stopwords_path?: string
+  /** If `true`, stop word matching is case insensitive. */
+  stopwords_case?: boolean
   stem_exclusion?: string[]
 }
 
@@ -8570,6 +8619,8 @@ export interface AnalysisIndonesianAnalyzer {
   type: 'indonesian'
   stopwords?: AnalysisStopWords
   stopwords_path?: string
+  /** If `true`, stop word matching is case insensitive. */
+  stopwords_case?: boolean
   stem_exclusion?: string[]
 }
 
@@ -8577,6 +8628,8 @@ export interface AnalysisIrishAnalyzer {
   type: 'irish'
   stopwords?: AnalysisStopWords
   stopwords_path?: string
+  /** If `true`, stop word matching is case insensitive. */
+  stopwords_case?: boolean
   stem_exclusion?: string[]
 }
 
@@ -8584,6 +8637,8 @@ export interface AnalysisItalianAnalyzer {
   type: 'italian'
   stopwords?: AnalysisStopWords
   stopwords_path?: string
+  /** If `true`, stop word matching is case insensitive. */
+  stopwords_case?: boolean
   stem_exclusion?: string[]
 }
 
@@ -8651,8 +8706,21 @@ export interface AnalysisKeywordTokenizer extends AnalysisTokenizerBase {
 
 export interface AnalysisKuromojiAnalyzer {
   type: 'kuromoji'
+  /** User dictionary rules, as an inline alternative to `user_dictionary`. The two can't be used together. */
+  user_dictionary_rules?: string[]
+  /** If `true`, duplicate entries in the user dictionary are removed. If `false`, duplicates cause an error. */
+  lenient?: boolean
   mode?: AnalysisKuromojiTokenizationMode
   user_dictionary?: string
+  /** A predefined stop words list like `_english_`, or an array of stop words.
+    * Defaults to the Japanese stop words from the Lucene `JapaneseAnalyzer`.
+    * The `_japanese_` list is only available on the `ja_stop` token filter. */
+  stopwords?: AnalysisStopWords
+  /** The path to a file that contains a list of stop words to remove.
+    * This path must be absolute or relative to the `config` location, and the file must be UTF-8 encoded. Each stop word in the file must be separated by a line break. */
+  stopwords_path?: string
+  /** If `true`, stop word matching is case insensitive. */
+  stopwords_case?: boolean
 }
 
 export interface AnalysisKuromojiIterationMarkCharFilter extends AnalysisCharFilterBase {
@@ -8687,12 +8755,16 @@ export interface AnalysisKuromojiTokenizer extends AnalysisTokenizerBase {
   user_dictionary?: string
   user_dictionary_rules?: string[]
   discard_compound_token?: boolean
+  /** If `true`, duplicate entries in the user dictionary are removed. If `false`, duplicates cause an error. */
+  lenient?: boolean
 }
 
 export interface AnalysisLatvianAnalyzer {
   type: 'latvian'
   stopwords?: AnalysisStopWords
   stopwords_path?: string
+  /** If `true`, stop word matching is case insensitive. */
+  stopwords_case?: boolean
   stem_exclusion?: string[]
 }
 
@@ -8720,6 +8792,8 @@ export interface AnalysisLithuanianAnalyzer {
   type: 'lithuanian'
   stopwords?: AnalysisStopWords
   stopwords_path?: string
+  /** If `true`, stop word matching is case insensitive. */
+  stopwords_case?: boolean
   stem_exclusion?: string[]
 }
 
@@ -8814,6 +8888,8 @@ export interface AnalysisNorwegianAnalyzer {
   type: 'norwegian'
   stopwords?: AnalysisStopWords
   stopwords_path?: string
+  /** If `true`, stop word matching is case insensitive. */
+  stopwords_case?: boolean
   stem_exclusion?: string[]
 }
 
@@ -8842,6 +8918,8 @@ export interface AnalysisPatternAnalyzer {
   stopwords?: AnalysisStopWords
   /** The path to a file containing stop words. */
   stopwords_path?: string
+  /** If `true`, stop word matching is case insensitive. */
+  stopwords_case?: boolean
 }
 
 export interface AnalysisPatternCaptureTokenFilter extends AnalysisTokenFilterBase {
@@ -8881,6 +8959,8 @@ export interface AnalysisPersianAnalyzer {
   type: 'persian'
   stopwords?: AnalysisStopWords
   stopwords_path?: string
+  /** If `true`, stop word matching is case insensitive. */
+  stopwords_case?: boolean
 }
 
 export interface AnalysisPersianNormalizationTokenFilter extends AnalysisTokenFilterBase {
@@ -8909,6 +8989,30 @@ export interface AnalysisPhoneticTokenFilter extends AnalysisTokenFilterBase {
   rule_type?: AnalysisPhoneticRuleType
 }
 
+export interface AnalysisPolishAnalyzer {
+  type: 'polish'
+}
+
+export interface AnalysisPolishStemTokenFilter extends AnalysisTokenFilterBase {
+  type: 'polish_stem'
+}
+
+export interface AnalysisPolishStopTokenFilter extends AnalysisTokenFilterBase {
+  type: 'polish_stop'
+  /** The stop words to remove.
+    * This filter supports only the `_polish_` predefined list. Use `_none_` for no stop words, or an array of stop words
+    * that can include `_polish_` to add the predefined list to custom stop words.
+    * Defaults to `_polish_`. */
+  stopwords?: AnalysisStopWords
+  /** The path to a file that contains a list of stop words to remove.
+    * This path must be absolute or relative to the `config` location, and the file must be UTF-8 encoded. Each stop word in the file must be separated by a line break. */
+  stopwords_path?: string
+  /** If `true`, stop word matching is case insensitive. */
+  ignore_case?: boolean
+  /** If `true`, the last token of a stream is removed if it's a stop word. */
+  remove_trailing?: boolean
+}
+
 export interface AnalysisPorterStemTokenFilter extends AnalysisTokenFilterBase {
   type: 'porter_stem'
 }
@@ -8917,6 +9021,8 @@ export interface AnalysisPortugueseAnalyzer {
   type: 'portuguese'
   stopwords?: AnalysisStopWords
   stopwords_path?: string
+  /** If `true`, stop word matching is case insensitive. */
+  stopwords_case?: boolean
   stem_exclusion?: string[]
 }
 
@@ -8938,6 +9044,8 @@ export interface AnalysisRomanianAnalyzer {
   type: 'romanian'
   stopwords?: AnalysisStopWords
   stopwords_path?: string
+  /** If `true`, stop word matching is case insensitive. */
+  stopwords_case?: boolean
   stem_exclusion?: string[]
 }
 
@@ -8945,6 +9053,8 @@ export interface AnalysisRussianAnalyzer {
   type: 'russian'
   stopwords?: AnalysisStopWords
   stopwords_path?: string
+  /** If `true`, stop word matching is case insensitive. */
+  stopwords_case?: boolean
   stem_exclusion?: string[]
 }
 
@@ -8964,6 +9074,8 @@ export interface AnalysisSerbianAnalyzer {
   type: 'serbian'
   stopwords?: AnalysisStopWords
   stopwords_path?: string
+  /** If `true`, stop word matching is case insensitive. */
+  stopwords_case?: boolean
   stem_exclusion?: string[]
 }
 
@@ -9002,11 +9114,45 @@ export interface AnalysisSimplePatternTokenizer extends AnalysisTokenizerBase {
   pattern?: string
 }
 
+export interface AnalysisSmartcnAnalyzer {
+  type: 'smartcn'
+}
+
+export interface AnalysisSmartcnSentenceTokenizer extends AnalysisTokenizerBase {
+  type: 'smartcn_sentence'
+}
+
+export interface AnalysisSmartcnStopTokenFilter extends AnalysisTokenFilterBase {
+  type: 'smartcn_stop'
+  /** The stop words to remove.
+    * This filter supports only the `_smartcn_` predefined list. Use `_none_` for no stop words, or an array of stop words
+    * that can include `_smartcn_` to add the predefined list to custom stop words.
+    * Defaults to `_smartcn_`. */
+  stopwords?: AnalysisStopWords
+  /** The path to a file that contains a list of stop words to remove.
+    * This path must be absolute or relative to the `config` location, and the file must be UTF-8 encoded. Each stop word in the file must be separated by a line break. */
+  stopwords_path?: string
+  /** If `true`, stop word matching is case insensitive. */
+  ignore_case?: boolean
+  /** If `true`, the last token of a stream is removed if it's a stop word. */
+  remove_trailing?: boolean
+}
+
+export interface AnalysisSmartcnTokenizer extends AnalysisTokenizerBase {
+  type: 'smartcn_tokenizer'
+}
+
+export interface AnalysisSmartcnWordTokenFilter extends AnalysisTokenFilterBase {
+  type: 'smartcn_word'
+}
+
 export interface AnalysisSnowballAnalyzer {
   type: 'snowball'
   version?: VersionString
   language: AnalysisSnowballLanguage
   stopwords?: AnalysisStopWords
+  /** If `true`, stop word matching is case insensitive. */
+  stopwords_case?: boolean
 }
 
 export type AnalysisSnowballLanguage = 'Arabic' | 'Armenian' | 'Basque' | 'Catalan' | 'Danish' | 'Dutch' | 'English' | 'Estonian' | 'Finnish' | 'French' | 'German' | 'German2' | 'Hungarian' | 'Italian' | 'Irish' | 'Kp' | 'Lithuanian' | 'Lovins' | 'Norwegian' | 'Porter' | 'Portuguese' | 'Romanian' | 'Russian' | 'Serbian' | 'Spanish' | 'Swedish' | 'Turkish'
@@ -9021,6 +9167,8 @@ export interface AnalysisSoraniAnalyzer {
   type: 'sorani'
   stopwords?: AnalysisStopWords
   stopwords_path?: string
+  /** If `true`, stop word matching is case insensitive. */
+  stopwords_case?: boolean
   stem_exclusion?: string[]
 }
 
@@ -9032,6 +9180,8 @@ export interface AnalysisSpanishAnalyzer {
   type: 'spanish'
   stopwords?: AnalysisStopWords
   stopwords_path?: string
+  /** If `true`, stop word matching is case insensitive. */
+  stopwords_case?: boolean
   stem_exclusion?: string[]
 }
 
@@ -9045,6 +9195,8 @@ export interface AnalysisStandardAnalyzer {
   stopwords?: AnalysisStopWords
   /** The path to a file containing stop words. */
   stopwords_path?: string
+  /** If `true`, stop word matching is case insensitive. */
+  stopwords_case?: boolean
 }
 
 export interface AnalysisStandardTokenizer extends AnalysisTokenizerBase {
@@ -9075,6 +9227,8 @@ export interface AnalysisStopAnalyzer {
   stopwords?: AnalysisStopWords
   /** The path to a file containing stop words. */
   stopwords_path?: string
+  /** If `true`, stop word matching is case insensitive. */
+  stopwords_case?: boolean
 }
 
 export interface AnalysisStopTokenFilter extends AnalysisTokenFilterBase {
@@ -9090,7 +9244,7 @@ export interface AnalysisStopTokenFilter extends AnalysisTokenFilterBase {
   stopwords_path?: string
 }
 
-export type AnalysisStopWordLanguage = '_arabic_' | '_armenian_' | '_basque_' | '_bengali_' | '_brazilian_' | '_bulgarian_' | '_catalan_' | '_cjk_' | '_czech_' | '_danish_' | '_dutch_' | '_english_' | '_estonian_' | '_finnish_' | '_french_' | '_galician_' | '_german_' | '_greek_' | '_hindi_' | '_hungarian_' | '_indonesian_' | '_irish_' | '_italian_' | '_latvian_' | '_lithuanian_' | '_norwegian_' | '_persian_' | '_portuguese_' | '_romanian_' | '_russian_' | '_serbian_' | '_sorani_' | '_spanish_' | '_swedish_' | '_thai_' | '_turkish_' | '_none_'
+export type AnalysisStopWordLanguage = '_arabic_' | '_armenian_' | '_basque_' | '_bengali_' | '_brazilian_' | '_bulgarian_' | '_catalan_' | '_czech_' | '_danish_' | '_dutch_' | '_english_' | '_estonian_' | '_finnish_' | '_french_' | '_galician_' | '_german_' | '_greek_' | '_hindi_' | '_hungarian_' | '_indonesian_' | '_irish_' | '_italian_' | '_latvian_' | '_lithuanian_' | '_norwegian_' | '_persian_' | '_portuguese_' | '_romanian_' | '_russian_' | '_serbian_' | '_sorani_' | '_spanish_' | '_swedish_' | '_thai_' | '_turkish_' | '_none_' | string
 
 export type AnalysisStopWords = AnalysisStopWordLanguage | string[]
 
@@ -9098,6 +9252,8 @@ export interface AnalysisSwedishAnalyzer {
   type: 'swedish'
   stopwords?: AnalysisStopWords
   stopwords_path?: string
+  /** If `true`, stop word matching is case insensitive. */
+  stopwords_case?: boolean
   stem_exclusion?: string[]
 }
 
@@ -9134,6 +9290,8 @@ export interface AnalysisThaiAnalyzer {
   type: 'thai'
   stopwords?: AnalysisStopWords
   stopwords_path?: string
+  /** If `true`, stop word matching is case insensitive. */
+  stopwords_case?: boolean
 }
 
 export interface AnalysisThaiTokenizer extends AnalysisTokenizerBase {
@@ -9148,7 +9306,7 @@ export interface AnalysisTokenFilterBase {
   version?: VersionString
 }
 
-export type AnalysisTokenFilterDefinition = AnalysisApostropheTokenFilter | AnalysisArabicStemTokenFilter | AnalysisArabicNormalizationTokenFilter | AnalysisAsciiFoldingTokenFilter | AnalysisBengaliNormalizationTokenFilter | AnalysisBrazilianStemTokenFilter | AnalysisCjkBigramTokenFilter | AnalysisCjkWidthTokenFilter | AnalysisClassicTokenFilter | AnalysisCommonGramsTokenFilter | AnalysisConditionTokenFilter | AnalysisCzechStemTokenFilter | AnalysisDecimalDigitTokenFilter | AnalysisDelimitedPayloadTokenFilter | AnalysisDutchStemTokenFilter | AnalysisEdgeNGramTokenFilter | AnalysisElisionTokenFilter | AnalysisFingerprintTokenFilter | AnalysisFlattenGraphTokenFilter | AnalysisFrenchStemTokenFilter | AnalysisGermanNormalizationTokenFilter | AnalysisGermanStemTokenFilter | AnalysisHindiNormalizationTokenFilter | AnalysisHunspellTokenFilter | AnalysisHyphenationDecompounderTokenFilter | AnalysisIndicNormalizationTokenFilter | AnalysisKeepTypesTokenFilter | AnalysisKeepWordsTokenFilter | AnalysisKeywordMarkerTokenFilter | AnalysisKeywordRepeatTokenFilter | AnalysisKStemTokenFilter | AnalysisLengthTokenFilter | AnalysisLimitTokenCountTokenFilter | AnalysisLowercaseTokenFilter | AnalysisMinHashTokenFilter | AnalysisMultiplexerTokenFilter | AnalysisNGramTokenFilter | AnalysisNoriPartOfSpeechTokenFilter | AnalysisPatternCaptureTokenFilter | AnalysisPatternReplaceTokenFilter | AnalysisPersianNormalizationTokenFilter | AnalysisPersianStemTokenFilter | AnalysisPorterStemTokenFilter | AnalysisPredicateTokenFilter | AnalysisRemoveDuplicatesTokenFilter | AnalysisReverseTokenFilter | AnalysisRussianStemTokenFilter | AnalysisScandinavianFoldingTokenFilter | AnalysisScandinavianNormalizationTokenFilter | AnalysisSerbianNormalizationTokenFilter | AnalysisShingleTokenFilter | AnalysisSnowballTokenFilter | AnalysisSoraniNormalizationTokenFilter | AnalysisStemmerOverrideTokenFilter | AnalysisStemmerTokenFilter | AnalysisStopTokenFilter | AnalysisSynonymGraphTokenFilter | AnalysisSynonymTokenFilter | AnalysisTrimTokenFilter | AnalysisTruncateTokenFilter | AnalysisUniqueTokenFilter | AnalysisUppercaseTokenFilter | AnalysisWordDelimiterGraphTokenFilter | AnalysisWordDelimiterTokenFilter | AnalysisJaStopTokenFilter | AnalysisKuromojiStemmerTokenFilter | AnalysisKuromojiReadingFormTokenFilter | AnalysisKuromojiPartOfSpeechTokenFilter | AnalysisIcuCollationTokenFilter | AnalysisIcuFoldingTokenFilter | AnalysisIcuNormalizationTokenFilter | AnalysisIcuTransformTokenFilter | AnalysisPhoneticTokenFilter | AnalysisDictionaryDecompounderTokenFilter
+export type AnalysisTokenFilterDefinition = AnalysisApostropheTokenFilter | AnalysisArabicStemTokenFilter | AnalysisArabicNormalizationTokenFilter | AnalysisAsciiFoldingTokenFilter | AnalysisBengaliNormalizationTokenFilter | AnalysisBrazilianStemTokenFilter | AnalysisCjkBigramTokenFilter | AnalysisCjkWidthTokenFilter | AnalysisClassicTokenFilter | AnalysisCommonGramsTokenFilter | AnalysisConditionTokenFilter | AnalysisCzechStemTokenFilter | AnalysisDecimalDigitTokenFilter | AnalysisDelimitedPayloadTokenFilter | AnalysisDutchStemTokenFilter | AnalysisEdgeNGramTokenFilter | AnalysisElisionTokenFilter | AnalysisFingerprintTokenFilter | AnalysisFlattenGraphTokenFilter | AnalysisFrenchStemTokenFilter | AnalysisGermanNormalizationTokenFilter | AnalysisGermanStemTokenFilter | AnalysisHindiNormalizationTokenFilter | AnalysisHunspellTokenFilter | AnalysisHyphenationDecompounderTokenFilter | AnalysisIndicNormalizationTokenFilter | AnalysisKeepTypesTokenFilter | AnalysisKeepWordsTokenFilter | AnalysisKeywordMarkerTokenFilter | AnalysisKeywordRepeatTokenFilter | AnalysisKStemTokenFilter | AnalysisLengthTokenFilter | AnalysisLimitTokenCountTokenFilter | AnalysisLowercaseTokenFilter | AnalysisMinHashTokenFilter | AnalysisMultiplexerTokenFilter | AnalysisNGramTokenFilter | AnalysisNoriPartOfSpeechTokenFilter | AnalysisPatternCaptureTokenFilter | AnalysisPatternReplaceTokenFilter | AnalysisPersianNormalizationTokenFilter | AnalysisPersianStemTokenFilter | AnalysisPorterStemTokenFilter | AnalysisPredicateTokenFilter | AnalysisRemoveDuplicatesTokenFilter | AnalysisReverseTokenFilter | AnalysisRussianStemTokenFilter | AnalysisScandinavianFoldingTokenFilter | AnalysisScandinavianNormalizationTokenFilter | AnalysisSerbianNormalizationTokenFilter | AnalysisShingleTokenFilter | AnalysisSnowballTokenFilter | AnalysisSoraniNormalizationTokenFilter | AnalysisStemmerOverrideTokenFilter | AnalysisStemmerTokenFilter | AnalysisStopTokenFilter | AnalysisSynonymGraphTokenFilter | AnalysisSynonymTokenFilter | AnalysisTrimTokenFilter | AnalysisTruncateTokenFilter | AnalysisUniqueTokenFilter | AnalysisUppercaseTokenFilter | AnalysisWordDelimiterGraphTokenFilter | AnalysisWordDelimiterTokenFilter | AnalysisJaStopTokenFilter | AnalysisKuromojiStemmerTokenFilter | AnalysisKuromojiReadingFormTokenFilter | AnalysisKuromojiPartOfSpeechTokenFilter | AnalysisIcuCollationTokenFilter | AnalysisIcuFoldingTokenFilter | AnalysisIcuNormalizationTokenFilter | AnalysisIcuTransformTokenFilter | AnalysisPhoneticTokenFilter | AnalysisPolishStemTokenFilter | AnalysisPolishStopTokenFilter | AnalysisDictionaryDecompounderTokenFilter | AnalysisSmartcnStopTokenFilter | AnalysisSmartcnWordTokenFilter
 
 export type AnalysisTokenizer = string | AnalysisTokenizerDefinition
 
@@ -9156,7 +9314,7 @@ export interface AnalysisTokenizerBase {
   version?: VersionString
 }
 
-export type AnalysisTokenizerDefinition = AnalysisCharGroupTokenizer | AnalysisClassicTokenizer | AnalysisEdgeNGramTokenizer | AnalysisKeywordTokenizer | AnalysisLetterTokenizer | AnalysisLowercaseTokenizer | AnalysisNGramTokenizer | AnalysisPathHierarchyTokenizer | AnalysisPatternTokenizer | AnalysisSimplePatternTokenizer | AnalysisSimplePatternSplitTokenizer | AnalysisStandardTokenizer | AnalysisThaiTokenizer | AnalysisUaxEmailUrlTokenizer | AnalysisWhitespaceTokenizer | AnalysisIcuTokenizer | AnalysisKuromojiTokenizer | AnalysisNoriTokenizer
+export type AnalysisTokenizerDefinition = AnalysisCharGroupTokenizer | AnalysisClassicTokenizer | AnalysisEdgeNGramTokenizer | AnalysisKeywordTokenizer | AnalysisLetterTokenizer | AnalysisLowercaseTokenizer | AnalysisNGramTokenizer | AnalysisPathHierarchyTokenizer | AnalysisPatternTokenizer | AnalysisSimplePatternTokenizer | AnalysisSimplePatternSplitTokenizer | AnalysisStandardTokenizer | AnalysisThaiTokenizer | AnalysisUaxEmailUrlTokenizer | AnalysisWhitespaceTokenizer | AnalysisIcuTokenizer | AnalysisKuromojiTokenizer | AnalysisNoriTokenizer | AnalysisSmartcnTokenizer | AnalysisSmartcnSentenceTokenizer
 
 export interface AnalysisTrimTokenFilter extends AnalysisTokenFilterBase {
   type: 'trim'
@@ -9172,12 +9330,28 @@ export interface AnalysisTurkishAnalyzer {
   type: 'turkish'
   stopwords?: AnalysisStopWords
   stopwords_path?: string
+  /** If `true`, stop word matching is case insensitive. */
+  stopwords_case?: boolean
   stem_exclusion?: string[]
 }
 
 export interface AnalysisUaxEmailUrlTokenizer extends AnalysisTokenizerBase {
   type: 'uax_url_email'
   max_token_length?: integer
+}
+
+export interface AnalysisUkrainianAnalyzer {
+  type: 'ukrainian'
+  /** A predefined stop words list like `_english_`, or an array of stop words.
+    * Defaults to the Ukrainian stop words from the Lucene `UkrainianMorfologikAnalyzer`. */
+  stopwords?: AnalysisStopWords
+  /** The path to a file that contains a list of stop words to remove.
+    * This path must be absolute or relative to the `config` location, and the file must be UTF-8 encoded. Each stop word in the file must be separated by a line break. */
+  stopwords_path?: string
+  /** If `true`, stop word matching is case insensitive. */
+  stopwords_case?: boolean
+  /** Words that aren't stemmed. */
+  stem_exclusion?: string[]
 }
 
 export interface AnalysisUniqueTokenFilter extends AnalysisTokenFilterBase {
@@ -9288,9 +9462,10 @@ export interface MappingByteNumberProperty extends MappingNumberPropertyBase {
 
 export interface MappingChunkRescorerChunkingSettings {
   /** The maximum size of a chunk in words.
-    * This value cannot be lower than `20` (for `sentence` strategy) or `10` (for `word` strategy).
-    * This value should not exceed the window size for the associated model. */
-  max_chunk_size: integer
+    * It is required for the `sentence`, `word` and `recursive` strategies, and not allowed for the `none` strategy.
+    * If it is the only setting, the documents are chunked by sentence, without overlap.
+    * If no chunking settings are given, the documents are chunked by sentence, without overlap, and the maximum size of a chunk is the window size of the reranking model. */
+  max_chunk_size?: integer
   /** The number of overlapping words for chunks.
     * It is applicable only to a `word` chunking strategy.
     * This value cannot be higher than half the `max_chunk_size` value. */
@@ -10801,8 +10976,9 @@ export interface QueryDslMoreLikeThisQuery extends QueryDslQueryBase {
   /** The minimum word length below which the terms are ignored. */
   min_word_length?: integer
   /** An array of stop words.
-    * Any word in this set is ignored. */
-  stop_words?: AnalysisStopWords
+    * Any word in this set is ignored.
+    * Predefined stop word lists such as `_english_` aren't expanded. */
+  stop_words?: string[]
   /** Used in combination with `like` to exclude documents that match a set of terms. */
   unlike?: QueryDslLike | QueryDslLike[]
 }
@@ -19637,6 +19813,8 @@ export interface DataRecoveryRecovery {
   recovery_point: DataRecoveryPoint
   /** Whether the sources are recovered in place (`replace`) or under new names (`rename`). */
   destination_mode: DataRecoveryStartRecoveryRecoveryMode
+  /** The naming strategy supplied when the recovery was started, if recorded. */
+  rename_strategy?: DataRecoveryStartRecoveryRenameStrategy
   /** The sources that the requested source expressions resolved to, with the destinations that they are recovered to. */
   sources: DataRecoveryResolvedRecoverySource[]
   /** The custom metadata that was provided when the recovery was started. */
@@ -20324,6 +20502,16 @@ export interface EsqlEsqlColumnInfo {
   type: string
 }
 
+export type EsqlEsqlExemplars = boolean | EsqlEsqlExemplarsSettings
+
+export interface EsqlEsqlExemplarsSettings {
+  /** The maximum number of exemplars to return.
+    * Without it, the default limit of a regular query applies. */
+  limit?: integer
+  /** When enabled, a `_timeseries` column is returned, holding the dimensions that identify the series each exemplar belongs to. */
+  include_timeseries?: boolean
+}
+
 export type EsqlEsqlFormat = 'csv' | 'json' | 'tsv' | 'txt' | 'yaml' | 'cbor' | 'smile' | 'arrow'
 
 export interface EsqlEsqlQuerySettings {
@@ -20339,9 +20527,25 @@ export interface EsqlEsqlQuerySettings {
     * @experimental */
   column_metadata?: SpecUtilsStringified<boolean>
   /** Limits the scope of a cross-project search (CPS) to specific projects before query execution, based on a Lucene query expression evaluated against project tags.
-    * Excluded projects are not queried, which can reduce cost and latency.
-    * @remarks This property is only supported on Elastic Cloud Serverless. */
+    * Excluded projects are not queried, which can reduce cost and latency. */
   project_routing?: ProjectRouting
+  /** Determines how fields that are present in documents but not defined in the index mapping are treated.
+    * This is the request body equivalent of `SET unmapped_fields`, which is available in earlier versions.
+    * The values are case-insensitive. */
+  unmapped_fields?: EsqlEsqlUnmappedFields
+  /** Whether a wildcard in `FROM` also matches views.
+    * When `false`, a wildcard does not match a view, and a view is reached by its exact name.
+    * Other abstractions that a wildcard matches are unaffected. */
+  wildcards_match_views?: boolean
+  /** Whether a wildcard in `FROM` also matches datasets.
+    * When `false`, a wildcard does not match a dataset, and a dataset is reached by its exact name.
+    * Other abstractions that a wildcard matches are unaffected.
+    * @experimental */
+  wildcards_match_datasets?: boolean
+  /** When enabled, a `TS ... | STATS` or `PROMQL` query is not executed. Instead, exemplars considered relevant to the query are returned.
+    * It can be a boolean that toggles exemplars with default settings, or a map that enables them with custom settings.
+    * @experimental */
+  exemplars?: EsqlEsqlExemplars
 }
 
 export interface EsqlEsqlResult {
@@ -20371,6 +20575,8 @@ export interface EsqlEsqlShardInfo {
   skipped?: integer
   failed?: integer
 }
+
+export type EsqlEsqlUnmappedFields = 'DEFAULT' | 'NULLIFY' | 'LOAD' | 'LOAD_ALL'
 
 export interface EsqlIdPath {
   /** The name of the column that provides the document identity. */
@@ -21411,6 +21617,9 @@ export interface IlmExplainLifecycleLifecycleExplainPhaseExecution {
 export interface IlmExplainLifecycleLifecycleExplainUnmanaged {
   index: IndexName
   managed: false
+  /** The reason why the index is not managed by index lifecycle management.
+    * @remarks This property is not supported on Elastic Cloud Serverless. */
+  unmanaged_reason?: string
 }
 
 export interface IlmExplainLifecycleRequest extends RequestBase {
@@ -21670,6 +21879,10 @@ export interface IndicesDataStream {
   indices: IndicesDataStreamIndex[]
   /** Contains the configuration for the data stream lifecycle of this data stream. */
   lifecycle?: IndicesDataStreamLifecycleWithRollover
+  /** If `true`, the data stream is managed by the minimum data stream lifecycle, because it is a time series data stream
+    * without a configured lifecycle and the minimum lifecycle is enabled. Only present when `true`.
+    * @remarks This property is not supported on Elastic Cloud Serverless. */
+  minimum_lifecycle_enabled?: boolean
   /** Name of the data stream. */
   name: DataStreamName
   /** If `true`, the data stream is created and managed by cross-cluster replication and the local cluster can not write into this data stream or change its mappings. */
@@ -23152,6 +23365,7 @@ export interface IndicesExplainDataLifecycleDataStreamLifecycleExplain {
     * @remarks This property is not supported on Elastic Cloud Serverless. */
   tail_merge_date?: DateTime
   unmanaged_reason?: string
+  minimum_lifecycle_enabled?: boolean
 }
 
 export interface IndicesExplainDataLifecycleRequest extends RequestBase {
@@ -23404,6 +23618,9 @@ export type IndicesGetAliasNotFoundAliases = IndicesGetAliasNotFoundAliasesKeys
 export interface IndicesGetDataLifecycleDataStreamWithLifecycle {
   name: DataStreamName
   lifecycle?: IndicesDataStreamLifecycleWithRollover
+  /** If `true`, the data stream is managed by the minimum data stream lifecycle. Only present when `true`.
+    * @remarks This property is not supported on Elastic Cloud Serverless. */
+  minimum_lifecycle_enabled?: boolean
 }
 
 export interface IndicesGetDataLifecycleRequest extends RequestBase {
@@ -27471,7 +27688,9 @@ export interface InferenceOpenAIServiceSettings {
     * If one of the fields is missing, you will receive an error when you try to create your endpoint. */
   token_url?: string
   /** The URL endpoint to use for the requests.
-    * It can be changed for testing purposes.
+    * You can use this setting to point the endpoint at another server that follows the OpenAI API shape, such as a locally hosted LLM or an OpenAI-compatible gateway.
+    * Specify the full endpoint URL, including the path.
+    * For an example, refer to [Using OpenAI compatible models with the Inference API](https://www.elastic.co/docs/solutions/search/semantic-search/using-openai-compatible-models).
     * Default value is `https://api.openai.com/v1/embeddings` for a `text_embedding` or `embedding` task,
     * `https://api.openai.com/v1/chat/completions` for a `completion` or `chat_completion` task. */
   url?: string
@@ -28039,11 +28258,11 @@ export interface InferenceChatCompletionRequest extends RequestBase {
   inference_id: Id
   /** Specifies the amount of time to wait for the inference request to complete. */
   timeout?: Duration
-  chat_completion_request: InferenceRequestChatCompletion
+  chat_completion: InferenceRequestChatCompletion
   /** All values in `body` will be added to the request body. */
-  body?: string | { [key: string]: any } & { inference_id?: never, timeout?: never, chat_completion_request?: never }
+  body?: string | { [key: string]: any } & { inference_id?: never, timeout?: never, chat_completion?: never }
   /** All values in `querystring` will be added to the request querystring. */
-  querystring?: { [key: string]: any } & { inference_id?: never, timeout?: never, chat_completion_request?: never }
+  querystring?: { [key: string]: any } & { inference_id?: never, timeout?: never, chat_completion?: never }
 }
 
 export type InferenceChatCompletionResponse = InferenceChatCompletionInferenceResult
@@ -28053,11 +28272,11 @@ export interface InferenceChatCompletionStreamingRequest extends RequestBase {
   inference_id: Id
   /** Specifies the amount of time to wait for the inference request to complete. */
   timeout?: Duration
-  chat_completion_request: InferenceRequestChatCompletion
+  chat_completion: InferenceRequestChatCompletion
   /** All values in `body` will be added to the request body. */
-  body?: string | { [key: string]: any } & { inference_id?: never, timeout?: never, chat_completion_request?: never }
+  body?: string | { [key: string]: any } & { inference_id?: never, timeout?: never, chat_completion?: never }
   /** All values in `querystring` will be added to the request querystring. */
-  querystring?: { [key: string]: any } & { inference_id?: never, timeout?: never, chat_completion_request?: never }
+  querystring?: { [key: string]: any } & { inference_id?: never, timeout?: never, chat_completion?: never }
 }
 
 export type InferenceChatCompletionStreamingResponse = StreamResult
@@ -29987,7 +30206,6 @@ interface IngestProcessorContainerExclusiveProps {
     * address, and a list of internal networks. */
   network_direction?: IngestNetworkDirectionProcessor
   /** Detects whether a document is OpenTelemetry-compliant and, if not, normalizes it so that it can be queried by clients that expect either ECS or OpenTelemetry Semantic Conventions formats.
-    * @remarks This property is not supported on Elastic Cloud Serverless.
     * @experimental */
   normalize_for_stream?: IngestNormalizeForStreamProcessor
   /** Executes another pipeline. */
@@ -37167,6 +37385,307 @@ export interface ProjectTagsTagsKeys {
 }
 export type ProjectTagsTags = ProjectTagsTagsKeys
 & { [property: string]: string }
+
+export interface PrometheusErrorBody {
+  /** The status of the request: `error`. */
+  status: 'error'
+  /** The Prometheus error type, from the HTTP status: `400` is `bad_data`; `503`, `408`, and `504` are `timeout`; every other status is `execution`. */
+  errorType: PrometheusErrorType
+  /** The error message. */
+  error: string
+}
+
+export type PrometheusErrorType = 'bad_data' | 'timeout' | 'execution'
+
+export interface PrometheusQueryResult {
+  /** The type of the result: `vector` for an instant query, `matrix` for a range query. */
+  resultType: string
+  /** The result series. Sample values are JSON strings, including `NaN`, `+Inf` and `-Inf`. */
+  result: any[]
+}
+
+export interface PrometheusLabelValuesRequest extends RequestBase {
+  /** The name of the label. */
+  name: string
+  /** An index expression that restricts which indices are considered, for example `metrics-generic.prometheus-*`.
+    * If you omit it, the default expression `metrics-*` is used.
+    * Only indices with `index.mode: time_series` are considered.
+    * An alias is accepted and index privileges are checked against that alias name. */
+  index?: IndexName
+  /** Repeated series selectors, for example `up{job="prometheus"}`. If you omit all of them, every series in the time range is considered. */
+  'match[]'?: string[]
+  /** The start of the time range, as an RFC 3339 timestamp or Unix time in seconds.
+    * Defaults to 24 hours before `end`. */
+  start?: string
+  /** The end of the time range, as an RFC 3339 timestamp or Unix time in seconds.
+    * Defaults to the current time. */
+  end?: string
+  /** The maximum number of label values to return.
+    * `0` means no limit from the request.
+    * The cluster can still truncate the response with the `esql.query.result_truncation_max_size` setting. */
+  limit?: integer
+  /** All values in `body` will be added to the request body. */
+  body?: string | { [key: string]: any } & { name?: never, index?: never, 'match[]'?: never, start?: never, end?: never, limit?: never }
+  /** All values in `querystring` will be added to the request querystring. */
+  querystring?: { [key: string]: any } & { name?: never, index?: never, 'match[]'?: never, start?: never, end?: never, limit?: never }
+}
+
+export interface PrometheusLabelValuesResponse {
+  /** The status of the request: `success`. */
+  status: string
+  /** The sorted label values. */
+  data: string[]
+  /** Warnings, such as a notice that the results were truncated because of `limit`. */
+  warnings?: string[]
+}
+
+export interface PrometheusLabelsRequest extends RequestBase {
+  /** An index expression that restricts which indices are considered, for example `metrics-generic.prometheus-*`.
+    * If you omit it, the default expression `metrics-*` is used.
+    * Only indices with `index.mode: time_series` are considered.
+    * An alias is accepted and index privileges are checked against that alias name. */
+  index?: IndexName
+  /** Repeated series selectors, for example `up{job="prometheus"}`. If you omit all of them, every series in the time range is considered. */
+  'match[]'?: string[]
+  /** The start of the time range, as an RFC 3339 timestamp or Unix time in seconds.
+    * Defaults to 24 hours before `end`. */
+  start?: string
+  /** The end of the time range, as an RFC 3339 timestamp or Unix time in seconds.
+    * Defaults to the current time. */
+  end?: string
+  /** The maximum number of label names to return.
+    * `0` means no limit from the request.
+    * The cluster can still truncate the response with the `esql.query.result_truncation_max_size` setting. */
+  limit?: integer
+  /** All values in `body` will be added to the request body. */
+  body?: string | { [key: string]: any } & { index?: never, 'match[]'?: never, start?: never, end?: never, limit?: never }
+  /** All values in `querystring` will be added to the request querystring. */
+  querystring?: { [key: string]: any } & { index?: never, 'match[]'?: never, start?: never, end?: never, limit?: never }
+}
+
+export interface PrometheusLabelsResponse {
+  /** The status of the request: `success`. */
+  status: string
+  /** The sorted label names. */
+  data: string[]
+  /** Warnings, such as a notice that the results were truncated because of `limit`. */
+  warnings?: string[]
+}
+
+export interface PrometheusMetadataMetricMetadata {
+  /** The metric type, such as `counter`, `gauge` or `histogram`. */
+  type: string
+  /** The help text. It is always an empty string. */
+  help: string
+  /** The metric unit, or an empty string if there is none. */
+  unit: string
+}
+
+export interface PrometheusMetadataRequest extends RequestBase {
+  /** An index expression that restricts which indices are considered, for example `metrics-generic.prometheus-*`.
+    * If you omit it, the default expression `metrics-*` is used.
+    * Only indices with `index.mode: time_series` are considered.
+    * An alias is accepted and index privileges are checked against that alias name. */
+  index?: IndexName
+  /** Restricts the response to one metric name. */
+  metric?: string
+  /** The maximum number of distinct metrics to return.
+    * `0` means no limit from the request.
+    * The cluster can still truncate the response with the `esql.query.result_truncation_max_size` setting. */
+  limit?: integer
+  /** The maximum number of metadata entries to return for each metric.
+    * `0` means no limit from the request.
+    * The cluster can still truncate the response with the `esql.query.result_truncation_max_size` setting. */
+  limit_per_metric?: integer
+  /** All values in `body` will be added to the request body. */
+  body?: string | { [key: string]: any } & { index?: never, metric?: never, limit?: never, limit_per_metric?: never }
+  /** All values in `querystring` will be added to the request querystring. */
+  querystring?: { [key: string]: any } & { index?: never, metric?: never, limit?: never, limit_per_metric?: never }
+}
+
+export interface PrometheusMetadataResponse {
+  /** The status of the request: `success`. */
+  status: string
+  /** The metadata entries, keyed by metric name. */
+  data: Record<string, PrometheusMetadataMetricMetadata[]>
+  /** Warnings, such as a notice that the results were truncated because of `limit`. */
+  warnings?: string[]
+}
+
+export interface PrometheusQueryRequest extends RequestBase {
+  /** An index expression that restricts which indices are considered, for example `metrics-generic.prometheus-*`.
+    * If you omit it, the default expression `metrics-*` is used.
+    * Only indices with `index.mode: time_series` are considered.
+    * An alias is accepted and index privileges are checked against that alias name. */
+  index?: IndexName
+  /** The PromQL expression to evaluate. */
+  query: string
+  /** The evaluation instant, as an RFC 3339 timestamp or Unix time in seconds.
+    * Defaults to the current time. */
+  time?: string
+  /** The maximum number of series to return.
+    * `0` means no limit from the request.
+    * The cluster can still truncate the response at `esql.query.timeseries_result_truncation_max_size`. */
+  limit?: integer
+  /** The evaluation timeout, as a number of seconds or a duration such as `30s`.
+    * It must be positive: `0` is rejected with status code `400`.
+    * The default and the maximum are the `xpack.prometheus.query.timeout` cluster setting.
+    * A request can only lower that cap.
+    * Set the cluster setting to `-1` to remove the default and the maximum; a positive `timeout` is then uncapped.
+    * When the timeout elapses, the response is `503` with `errorType` `timeout`. */
+  timeout?: string
+  /** All values in `body` will be added to the request body. */
+  body?: string | { [key: string]: any } & { index?: never, query?: never, time?: never, limit?: never, timeout?: never }
+  /** All values in `querystring` will be added to the request querystring. */
+  querystring?: { [key: string]: any } & { index?: never, query?: never, time?: never, limit?: never, timeout?: never }
+}
+
+export interface PrometheusQueryResponse {
+  /** The status of the request: `success`. */
+  status: string
+  data: PrometheusQueryResult
+  /** Warnings, such as a notice that the results were truncated because of `limit`. */
+  warnings?: string[]
+}
+
+export interface PrometheusQueryExemplarsExemplar {
+  /** The labels of the exemplar, such as `trace_id`. */
+  labels: Record<string, string>
+  /** The exemplar value, as a string. */
+  value: string
+  /** The exemplar timestamp, in Unix seconds. */
+  timestamp: double
+}
+
+export interface PrometheusQueryExemplarsExemplarSeries {
+  /** The labels of the series that the exemplars belong to. */
+  seriesLabels: Record<string, string>
+  exemplars: PrometheusQueryExemplarsExemplar[]
+}
+
+export interface PrometheusQueryExemplarsRequest extends RequestBase {
+  /** An index expression that restricts which metrics indices are considered, for example `metrics-generic.prometheus-*`.
+    * If you omit it, the default expression `metrics-*` is used.
+    * Only indices with `index.mode: time_series` are considered.
+    * An alias is accepted and index privileges are checked against that alias name.
+    * The call also reads `exemplars-*` data streams derived from metrics data streams in that scope: for each `metrics-<name>` data stream, it reads `exemplars-<name>`.
+    * A standalone time-series index, such as `metrics-prod`, has no matching exemplars data stream.
+    * Privileges must cover those exemplars streams as well. */
+  index?: IndexName
+  /** The PromQL expression that selects the series. */
+  query: string
+  /** The start of the range, as an RFC 3339 timestamp or Unix time in seconds. */
+  start: string
+  /** The end of the range, as an RFC 3339 timestamp or Unix time in seconds. */
+  end: string
+  /** The evaluation timeout, as a number of seconds or a duration such as `30s`.
+    * It must be positive: `0` is rejected with status code `400`.
+    * The default and the maximum are the `xpack.prometheus.query.timeout` cluster setting.
+    * A request can only lower that cap.
+    * Set the cluster setting to `-1` to remove the default and the maximum; a positive `timeout` is then uncapped.
+    * When the timeout elapses, the response is `503` with `errorType` `timeout`. */
+  timeout?: string
+  /** All values in `body` will be added to the request body. */
+  body?: string | { [key: string]: any } & { index?: never, query?: never, start?: never, end?: never, timeout?: never }
+  /** All values in `querystring` will be added to the request querystring. */
+  querystring?: { [key: string]: any } & { index?: never, query?: never, start?: never, end?: never, timeout?: never }
+}
+
+export interface PrometheusQueryExemplarsResponse {
+  /** The status of the request: `success`. */
+  status: string
+  /** The exemplars, grouped by series. */
+  data: PrometheusQueryExemplarsExemplarSeries[]
+}
+
+export interface PrometheusQueryRangeRequest extends RequestBase {
+  /** An index expression that restricts which indices are considered, for example `metrics-generic.prometheus-*`.
+    * If you omit it, the default expression `metrics-*` is used.
+    * Only indices with `index.mode: time_series` are considered.
+    * An alias is accepted and index privileges are checked against that alias name. */
+  index?: IndexName
+  /** The PromQL expression to evaluate. */
+  query: string
+  /** The start of the range, as an RFC 3339 timestamp or Unix time in seconds. */
+  start: string
+  /** The end of the range, as an RFC 3339 timestamp or Unix time in seconds. */
+  end: string
+  /** The resolution between samples, as a number of seconds or a duration such as `30s` or `1h30m`.
+    * If `(end - start) / step` is greater than 11,000, or the division overflows, the response is `400` with `errorType` `bad_data`. */
+  step: string
+  /** The maximum number of series to return.
+    * `0` means no limit from the request.
+    * The cluster can still truncate the response at `esql.query.timeseries_result_truncation_max_size`. */
+  limit?: integer
+  /** The evaluation timeout, as a number of seconds or a duration such as `30s`.
+    * It must be positive: `0` is rejected with status code `400`.
+    * The default and the maximum are the `xpack.prometheus.query.timeout` cluster setting.
+    * A request can only lower that cap.
+    * Set the cluster setting to `-1` to remove the default and the maximum; a positive `timeout` is then uncapped.
+    * When the timeout elapses, the response is `503` with `errorType` `timeout`. */
+  timeout?: string
+  /** All values in `body` will be added to the request body. */
+  body?: string | { [key: string]: any } & { index?: never, query?: never, start?: never, end?: never, step?: never, limit?: never, timeout?: never }
+  /** All values in `querystring` will be added to the request querystring. */
+  querystring?: { [key: string]: any } & { index?: never, query?: never, start?: never, end?: never, step?: never, limit?: never, timeout?: never }
+}
+
+export interface PrometheusQueryRangeResponse {
+  /** The status of the request: `success`. */
+  status: string
+  data: PrometheusQueryResult
+  /** Warnings, such as a notice that the results were truncated because of `limit`. */
+  warnings?: string[]
+}
+
+export type PrometheusRemoteWritePrometheusWriteMessage = ArrayBuffer
+
+export interface PrometheusRemoteWriteRequest extends RequestBase {
+  /** The data stream dataset. The value is sanitized rather than rejected. */
+  dataset?: string
+  /** The data stream namespace. The value is sanitized rather than rejected. */
+  namespace?: string
+  write_message: PrometheusRemoteWritePrometheusWriteMessage
+  /** All values in `body` will be added to the request body. */
+  body?: string | { [key: string]: any } & { dataset?: never, namespace?: never, write_message?: never }
+  /** All values in `querystring` will be added to the request querystring. */
+  querystring?: { [key: string]: any } & { dataset?: never, namespace?: never, write_message?: never }
+}
+
+export type PrometheusRemoteWriteResponse = boolean
+
+export interface PrometheusSeriesRequest extends RequestBase {
+  /** An index expression that restricts which indices are considered, for example `metrics-generic.prometheus-*`.
+    * If you omit it, the default expression `metrics-*` is used.
+    * Only indices with `index.mode: time_series` are considered.
+    * An alias is accepted and index privileges are checked against that alias name. */
+  index?: IndexName
+  /** Repeated series selectors, for example `up{job="prometheus"}`. At least one is required. */
+  'match[]': string[]
+  /** The start of the time range, as an RFC 3339 timestamp or Unix time in seconds.
+    * Defaults to 24 hours before `end`. */
+  start?: string
+  /** The end of the time range, as an RFC 3339 timestamp or Unix time in seconds.
+    * Defaults to the current time. */
+  end?: string
+  /** The maximum number of series to return.
+    * `0` means no limit from the request.
+    * The cluster can still truncate the response with the `esql.query.result_truncation_max_size` setting. */
+  limit?: integer
+  /** All values in `body` will be added to the request body. */
+  body?: string | { [key: string]: any } & { index?: never, 'match[]'?: never, start?: never, end?: never, limit?: never }
+  /** All values in `querystring` will be added to the request querystring. */
+  querystring?: { [key: string]: any } & { index?: never, 'match[]'?: never, start?: never, end?: never, limit?: never }
+}
+
+export interface PrometheusSeriesResponse {
+  /** The status of the request: `success`. */
+  status: string
+  /** The label sets of the matching series. */
+  data: Array<Record<string, string>>
+  /** Warnings, such as a notice that the results were truncated because of `limit`. */
+  warnings?: string[]
+}
 
 export interface PrometheusStatusBuildinfoBuildInfo {
   /** The name of the application. It is always `Elasticsearch`. */
@@ -45143,6 +45662,10 @@ export interface XpackUsageDataStreamLifecycleUsage extends XpackUsageBase {
   frozen_after?: XpackUsageDataStreamLifecycleRetentionStats
   /** Statistics about the cluster's global default and maximum retention settings. */
   global_retention?: XpackUsageDataStreamLifecycleGlobalRetention
+  /** The number of time series data streams without a configured lifecycle that are managed by the minimum lifecycle.
+    * Not reported in serverless.
+    * @remarks This property is not supported on Elastic Cloud Serverless. */
+  minimum_lifecycle_count?: long
 }
 
 export interface XpackUsageDataStreams extends XpackUsageBase {
@@ -45220,6 +45743,42 @@ export interface XpackUsageEqlFeaturesSequences {
   sequence_maxspan: uint
 }
 
+export interface XpackUsageEsql extends XpackUsageBase {
+  /** Per-feature usage counters, keyed by ES|QL source command or language
+    * feature (for example `where`, `sort`, `stats`, `lookup_join`). Each value
+    * counts how many queries used that feature. Every known feature has an
+    * entry; unused features report 0. */
+  features: Record<string, long>
+  /** Query counters keyed by client type, plus an `_all` entry that aggregates
+    * every client type. Currently all queries are recorded under `rest`, so
+    * `kibana` is always 0; `_all` holds the total. */
+  queries: Record<string, XpackUsageEsqlQueries>
+  /** Per-function usage counters, keyed by ES|QL function name (for example
+    * `max`, `coalesce`, `to_long`). Each value counts how many queries used that
+    * function. Every registered function has an entry; unused functions report
+    * 0. */
+  functions: Record<string, long>
+  /** Per-setting usage counters, keyed by ES|QL query setting name (for example
+    * `time_zone`, `unmapped_fields`). Each value counts how many queries
+    * supplied that setting, either in the request body or with `SET` in the
+    * query. A setting supplied both ways is counted once. */
+  settings: Record<string, long>
+  /** Histogram of query execution times. Each query is counted in exactly one
+    * bucket, the one its `took` time falls in. */
+  took: XpackUsageEsqlTook
+  /** Per-setting usage counters broken down by the setting's effective value in
+    * each query, whether the query supplied it or used the default. Keyed by
+    * ES|QL query setting name. Each value maps a value category to a count. */
+  resolved_settings: Record<string, Record<string, long>>
+  /** Like `settings`, but counts the settings set inside the definitions of the
+    * views a query uses. Counted separately from the query's own settings. */
+  view_settings: Record<string, long>
+  /** Like `resolved_settings`, but for the views a query uses: counts the
+    * effective value of each setting in the view definitions, whether a view set
+    * it or used the default. Counted separately from the query's own settings. */
+  view_resolved_settings: Record<string, Record<string, long>>
+}
+
 export interface XpackUsageEsqlLoggingConfig {
   /** Whether ES|QL query logging is enabled. */
   enabled: boolean
@@ -45227,6 +45786,36 @@ export interface XpackUsageEsqlLoggingConfig {
   user: boolean
   /** The configured logging thresholds, keyed by threshold name, if any. */
   thresholds?: Record<string, Duration>
+}
+
+export interface XpackUsageEsqlQueries {
+  /** Number of queries run by this client type. */
+  total: long
+  /** Number of queries from this client type that failed. */
+  failed: long
+}
+
+export interface XpackUsageEsqlTook {
+  /** Queries that took less than 10 milliseconds. */
+  lt_10ms: long
+  /** Queries that took at least 10 milliseconds and less than 100 milliseconds. */
+  lt_100ms: long
+  /** Queries that took at least 100 milliseconds and less than 1 second. */
+  lt_1s: long
+  /** Queries that took at least 1 second and less than 10 seconds. */
+  lt_10s: long
+  /** Queries that took at least 10 seconds and less than 1 minute. */
+  lt_1m: long
+  /** Queries that took at least 1 minute and less than 10 minutes. */
+  lt_10m: long
+  /** Queries that took at least 10 minutes and less than 1 hour. */
+  lt_1h: long
+  /** Queries that took at least 1 hour and less than 10 hours. */
+  lt_10h: long
+  /** Queries that took at least 10 hours and less than 1 day. */
+  lt_1d: long
+  /** Queries that took 1 day or more. */
+  gt_1d: long
 }
 
 export interface XpackUsageFeatureToggle {
@@ -45283,9 +45872,13 @@ export interface XpackUsageIndexModeUsage extends XpackUsageBase {
   /** The number of data streams in this index mode. */
   data_streams_count: long
   /** The number of data streams in this index mode that are managed by index lifecycle management. */
-  data_streams_managed_by_ilm: long
+  data_streams_managed_by_ilm?: long
   /** The number of data streams in this index mode that are managed by data stream lifecycle. */
   data_streams_managed_by_dlm: long
+  /** The number of data streams in this index mode that are managed by the minimum lifecycle. These are also included in `data_streams_managed_by_dlm`.
+    * Not reported when index lifecycle management is unavailable.
+    * @remarks This property is not supported on Elastic Cloud Serverless. */
+  data_streams_managed_by_minimum_lifecycle?: long
 }
 
 export interface XpackUsageInvocations {
@@ -45478,6 +46071,7 @@ export interface XpackUsageResponse {
   data_tiers: XpackUsageDataTiers
   enrich?: XpackUsageBase
   eql: XpackUsageEql
+  esql: XpackUsageEsql
   flattened?: XpackUsageFlattened
   graph: XpackUsageBase
   /** @remarks This property is not supported on Elastic Cloud Serverless. */
