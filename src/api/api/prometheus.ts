@@ -23,12 +23,98 @@ interface That {
   [kAcceptedParams]: Record<string, { path: string[], body: string[], query: string[] }>
 }
 
+const commonQueryParams = ['error_trace', 'filter_path', 'human', 'pretty']
+
 export default class Prometheus {
   transport: Transport
   [kAcceptedParams]: Record<string, { path: string[], body: string[], query: string[] }>
   constructor (transport: Transport) {
     this.transport = transport
     this[kAcceptedParams] = {
+      'prometheus.label_values': {
+        path: [
+          'name',
+          'index'
+        ],
+        body: [],
+        query: [
+          'match[]',
+          'start',
+          'end',
+          'limit'
+        ]
+      },
+      'prometheus.labels': {
+        path: [
+          'index'
+        ],
+        body: [],
+        query: [
+          'match[]',
+          'start',
+          'end',
+          'limit'
+        ]
+      },
+      'prometheus.metadata': {
+        path: [
+          'index'
+        ],
+        body: [],
+        query: [
+          'metric',
+          'limit',
+          'limit_per_metric'
+        ]
+      },
+      'prometheus.query': {
+        path: [
+          'index'
+        ],
+        body: [],
+        query: [
+          'query',
+          'time',
+          'limit',
+          'timeout'
+        ]
+      },
+      'prometheus.query_range': {
+        path: [
+          'index'
+        ],
+        body: [],
+        query: [
+          'query',
+          'start',
+          'end',
+          'step',
+          'limit',
+          'timeout'
+        ]
+      },
+      'prometheus.remote_write': {
+        path: [
+          'dataset',
+          'namespace'
+        ],
+        body: [
+          'write_message'
+        ],
+        query: []
+      },
+      'prometheus.series': {
+        path: [
+          'index'
+        ],
+        body: [],
+        query: [
+          'match[]',
+          'start',
+          'end',
+          'limit'
+        ]
+      },
       'prometheus.status_buildinfo': {
         path: [
           'index'
@@ -40,8 +126,416 @@ export default class Prometheus {
   }
 
   /**
+    * Get Prometheus label values. Get the sorted deduplicated values of one label on the matching time series. Label names can use the OpenMetrics `U__` encoding for characters that are not valid in Prometheus label names. An unknown label returns an empty list. The endpoint mirrors the Prometheus `/api/v1/label/{name}/values` endpoint.
+    * @see {@link https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-prometheus-label-values | Elasticsearch API documentation}
+    */
+  async labelValues (this: That, params: T.PrometheusLabelValuesRequest, options?: TransportRequestOptionsWithOutMeta): Promise<T.PrometheusLabelValuesResponse>
+  async labelValues (this: That, params: T.PrometheusLabelValuesRequest, options?: TransportRequestOptionsWithMeta): Promise<TransportResult<T.PrometheusLabelValuesResponse, unknown>>
+  async labelValues (this: That, params: T.PrometheusLabelValuesRequest, options?: TransportRequestOptions): Promise<T.PrometheusLabelValuesResponse>
+  async labelValues (this: That, params: T.PrometheusLabelValuesRequest, options?: TransportRequestOptions): Promise<any> {
+    const {
+      path: acceptedPath
+    } = this[kAcceptedParams]['prometheus.label_values']
+
+    const userQuery = params?.querystring
+    const querystring: Record<string, any> = userQuery != null ? { ...userQuery } : {}
+
+    let body: Record<string, any> | string | undefined
+    const userBody = params?.body
+    if (userBody != null) {
+      if (typeof userBody === 'string') {
+        body = userBody
+      } else {
+        body = { ...userBody }
+      }
+    }
+
+    for (const key in params) {
+      if (acceptedPath.includes(key)) {
+        continue
+      } else if (key !== 'body' && key !== 'querystring') {
+        // @ts-expect-error
+        querystring[key] = params[key]
+      }
+    }
+
+    let method = ''
+    let path = ''
+    if (params.index != null && params.name != null) {
+      method = 'GET'
+      path = `/_prometheus/${encodeURIComponent(params.index.toString())}/api/v1/label/${encodeURIComponent(params.name.toString())}/values`
+    } else {
+      method = 'GET'
+      path = `/_prometheus/api/v1/label/${encodeURIComponent(params.name.toString())}/values`
+    }
+    const meta: TransportRequestMetadata = {
+      name: 'prometheus.label_values',
+      pathParts: {
+        name: params.name,
+        index: params.index
+      },
+      acceptedParams: {
+        path: ['name', 'index'],
+        body: [],
+        query: ['match[]', 'start', 'end', 'limit']
+      }
+    }
+    return await this.transport.request({ path, method, querystring, body, meta }, options)
+  }
+
+  /**
+    * Get Prometheus label names. Get the sorted names of the labels present on the matching time series. The endpoint mirrors the Prometheus `/api/v1/labels` endpoint. GET requests send parameters in the query string. On Serverless and on Elasticsearch 9.5.0 and later, POST requests send the same parameters as an `application/x-www-form-urlencoded` body. Form-encoded POST requests are accepted only on authenticated TLS connections. If you send the same parameter in both the query string and the form body, the API returns `400` with the standard Elasticsearch error body.
+    * @see {@link https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-prometheus-labels | Elasticsearch API documentation}
+    */
+  async labels (this: That, params?: T.PrometheusLabelsRequest, options?: TransportRequestOptionsWithOutMeta): Promise<T.PrometheusLabelsResponse>
+  async labels (this: That, params?: T.PrometheusLabelsRequest, options?: TransportRequestOptionsWithMeta): Promise<TransportResult<T.PrometheusLabelsResponse, unknown>>
+  async labels (this: That, params?: T.PrometheusLabelsRequest, options?: TransportRequestOptions): Promise<T.PrometheusLabelsResponse>
+  async labels (this: That, params?: T.PrometheusLabelsRequest, options?: TransportRequestOptions): Promise<any> {
+    const {
+      path: acceptedPath
+    } = this[kAcceptedParams]['prometheus.labels']
+
+    const userQuery = params?.querystring
+    const querystring: Record<string, any> = userQuery != null ? { ...userQuery } : {}
+
+    let body: Record<string, any> | string | undefined
+    const userBody = params?.body
+    if (userBody != null) {
+      if (typeof userBody === 'string') {
+        body = userBody
+      } else {
+        body = { ...userBody }
+      }
+    }
+
+    params = params ?? {}
+    for (const key in params) {
+      if (acceptedPath.includes(key)) {
+        continue
+      } else if (key !== 'body' && key !== 'querystring') {
+        // @ts-expect-error
+        querystring[key] = params[key]
+      }
+    }
+
+    let method = ''
+    let path = ''
+    if (params.index != null) {
+      method = body != null ? 'POST' : 'GET'
+      path = `/_prometheus/${encodeURIComponent(params.index.toString())}/api/v1/labels`
+    } else {
+      method = body != null ? 'POST' : 'GET'
+      path = '/_prometheus/api/v1/labels'
+    }
+    const meta: TransportRequestMetadata = {
+      name: 'prometheus.labels',
+      pathParts: {
+        index: params.index
+      },
+      acceptedParams: {
+        path: ['index'],
+        body: [],
+        query: ['match[]', 'start', 'end', 'limit']
+      }
+    }
+    return await this.transport.request({ path, method, querystring, body, meta }, options)
+  }
+
+  /**
+    * Get Prometheus metric metadata. Get the type and unit of the metrics in time series data streams, over a fixed 24-hour lookback. The `help` field is always an empty string. The endpoint mirrors the Prometheus `/api/v1/metadata` endpoint, without `match[]`, `start` and `end`.
+    * @see {@link https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-prometheus-metadata | Elasticsearch API documentation}
+    */
+  async metadata (this: That, params?: T.PrometheusMetadataRequest, options?: TransportRequestOptionsWithOutMeta): Promise<T.PrometheusMetadataResponse>
+  async metadata (this: That, params?: T.PrometheusMetadataRequest, options?: TransportRequestOptionsWithMeta): Promise<TransportResult<T.PrometheusMetadataResponse, unknown>>
+  async metadata (this: That, params?: T.PrometheusMetadataRequest, options?: TransportRequestOptions): Promise<T.PrometheusMetadataResponse>
+  async metadata (this: That, params?: T.PrometheusMetadataRequest, options?: TransportRequestOptions): Promise<any> {
+    const {
+      path: acceptedPath
+    } = this[kAcceptedParams]['prometheus.metadata']
+
+    const userQuery = params?.querystring
+    const querystring: Record<string, any> = userQuery != null ? { ...userQuery } : {}
+
+    let body: Record<string, any> | string | undefined
+    const userBody = params?.body
+    if (userBody != null) {
+      if (typeof userBody === 'string') {
+        body = userBody
+      } else {
+        body = { ...userBody }
+      }
+    }
+
+    params = params ?? {}
+    for (const key in params) {
+      if (acceptedPath.includes(key)) {
+        continue
+      } else if (key !== 'body' && key !== 'querystring') {
+        // @ts-expect-error
+        querystring[key] = params[key]
+      }
+    }
+
+    let method = ''
+    let path = ''
+    if (params.index != null) {
+      method = 'GET'
+      path = `/_prometheus/${encodeURIComponent(params.index.toString())}/api/v1/metadata`
+    } else {
+      method = 'GET'
+      path = '/_prometheus/api/v1/metadata'
+    }
+    const meta: TransportRequestMetadata = {
+      name: 'prometheus.metadata',
+      pathParts: {
+        index: params.index
+      },
+      acceptedParams: {
+        path: ['index'],
+        body: [],
+        query: ['metric', 'limit', 'limit_per_metric']
+      }
+    }
+    return await this.transport.request({ path, method, querystring, body, meta }, options)
+  }
+
+  /**
+    * Run a PromQL instant query. Evaluate a PromQL expression at a single instant and return vector data. The endpoint mirrors the Prometheus `/api/v1/query` endpoint. GET requests send parameters in the query string. On Serverless and on Elasticsearch 9.5.0 and later, POST requests send the same parameters as an `application/x-www-form-urlencoded` body. Form-encoded POST requests are accepted only on authenticated TLS connections. If you send the same parameter in both the query string and the form body, the API returns `400` with the standard Elasticsearch error body.
+    * @see {@link https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-prometheus-query | Elasticsearch API documentation}
+    */
+  async query (this: That, params: T.PrometheusQueryRequest, options?: TransportRequestOptionsWithOutMeta): Promise<T.PrometheusQueryResponse>
+  async query (this: That, params: T.PrometheusQueryRequest, options?: TransportRequestOptionsWithMeta): Promise<TransportResult<T.PrometheusQueryResponse, unknown>>
+  async query (this: That, params: T.PrometheusQueryRequest, options?: TransportRequestOptions): Promise<T.PrometheusQueryResponse>
+  async query (this: That, params: T.PrometheusQueryRequest, options?: TransportRequestOptions): Promise<any> {
+    const {
+      path: acceptedPath
+    } = this[kAcceptedParams]['prometheus.query']
+
+    const userQuery = params?.querystring
+    const querystring: Record<string, any> = userQuery != null ? { ...userQuery } : {}
+
+    let body: Record<string, any> | string | undefined
+    const userBody = params?.body
+    if (userBody != null) {
+      if (typeof userBody === 'string') {
+        body = userBody
+      } else {
+        body = { ...userBody }
+      }
+    }
+
+    for (const key in params) {
+      if (acceptedPath.includes(key)) {
+        continue
+      } else if (key !== 'body' && key !== 'querystring') {
+        // @ts-expect-error
+        querystring[key] = params[key]
+      }
+    }
+
+    let method = ''
+    let path = ''
+    if (params.index != null) {
+      method = body != null ? 'POST' : 'GET'
+      path = `/_prometheus/${encodeURIComponent(params.index.toString())}/api/v1/query`
+    } else {
+      method = body != null ? 'POST' : 'GET'
+      path = '/_prometheus/api/v1/query'
+    }
+    const meta: TransportRequestMetadata = {
+      name: 'prometheus.query',
+      pathParts: {
+        index: params.index
+      },
+      acceptedParams: {
+        path: ['index'],
+        body: [],
+        query: ['query', 'time', 'limit', 'timeout']
+      }
+    }
+    return await this.transport.request({ path, method, querystring, body, meta }, options)
+  }
+
+  /**
+    * Run a PromQL range query. Evaluate a PromQL expression over a time range and return matrix data. The endpoint mirrors the Prometheus `/api/v1/query_range` endpoint. GET requests send parameters in the query string. On Serverless and on Elasticsearch 9.5.0 and later, POST requests send the same parameters as an `application/x-www-form-urlencoded` body. Form-encoded POST requests are accepted only on authenticated TLS connections. If you send the same parameter in both the query string and the form body, the API returns `400` with the standard Elasticsearch error body.
+    * @see {@link https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-prometheus-query-range | Elasticsearch API documentation}
+    */
+  async queryRange (this: That, params: T.PrometheusQueryRangeRequest, options?: TransportRequestOptionsWithOutMeta): Promise<T.PrometheusQueryRangeResponse>
+  async queryRange (this: That, params: T.PrometheusQueryRangeRequest, options?: TransportRequestOptionsWithMeta): Promise<TransportResult<T.PrometheusQueryRangeResponse, unknown>>
+  async queryRange (this: That, params: T.PrometheusQueryRangeRequest, options?: TransportRequestOptions): Promise<T.PrometheusQueryRangeResponse>
+  async queryRange (this: That, params: T.PrometheusQueryRangeRequest, options?: TransportRequestOptions): Promise<any> {
+    const {
+      path: acceptedPath
+    } = this[kAcceptedParams]['prometheus.query_range']
+
+    const userQuery = params?.querystring
+    const querystring: Record<string, any> = userQuery != null ? { ...userQuery } : {}
+
+    let body: Record<string, any> | string | undefined
+    const userBody = params?.body
+    if (userBody != null) {
+      if (typeof userBody === 'string') {
+        body = userBody
+      } else {
+        body = { ...userBody }
+      }
+    }
+
+    for (const key in params) {
+      if (acceptedPath.includes(key)) {
+        continue
+      } else if (key !== 'body' && key !== 'querystring') {
+        // @ts-expect-error
+        querystring[key] = params[key]
+      }
+    }
+
+    let method = ''
+    let path = ''
+    if (params.index != null) {
+      method = body != null ? 'POST' : 'GET'
+      path = `/_prometheus/${encodeURIComponent(params.index.toString())}/api/v1/query_range`
+    } else {
+      method = body != null ? 'POST' : 'GET'
+      path = '/_prometheus/api/v1/query_range'
+    }
+    const meta: TransportRequestMetadata = {
+      name: 'prometheus.query_range',
+      pathParts: {
+        index: params.index
+      },
+      acceptedParams: {
+        path: ['index'],
+        body: [],
+        query: ['query', 'start', 'end', 'step', 'limit', 'timeout']
+      }
+    }
+    return await this.transport.request({ path, method, querystring, body, meta }, options)
+  }
+
+  /**
+    * Ingest Prometheus remote write data. Index Prometheus time series into metrics data streams. The request body is a Prometheus remote write 1.0 message: a protobuf `WriteRequest` sent with the content type `application/x-protobuf`, usually snappy-compressed (`Content-Encoding: snappy`). A message that declares another `proto` parameter in its content type is rejected with `415 Unsupported Media Type`, so that Prometheus can fall back to remote write 1.0. Samples go to the `metrics-{dataset}.prometheus-{namespace}` data stream. In 9.6 and later, exemplars go to the `exemplars-{dataset}.prometheus-{namespace}` data stream. The `data_stream_dataset` and `data_stream_namespace` labels of a time series override the dataset and namespace from the path.
+    * @see {@link https://www.elastic.co/docs/api/elasticsearch/operation/operation-prometheus-remote-write | Elasticsearch API documentation}
+    */
+  async remoteWrite (this: That, params: T.PrometheusRemoteWriteRequest, options?: TransportRequestOptionsWithOutMeta): Promise<T.PrometheusRemoteWriteResponse>
+  async remoteWrite (this: That, params: T.PrometheusRemoteWriteRequest, options?: TransportRequestOptionsWithMeta): Promise<TransportResult<T.PrometheusRemoteWriteResponse, unknown>>
+  async remoteWrite (this: That, params: T.PrometheusRemoteWriteRequest, options?: TransportRequestOptions): Promise<T.PrometheusRemoteWriteResponse>
+  async remoteWrite (this: That, params: T.PrometheusRemoteWriteRequest, options?: TransportRequestOptions): Promise<any> {
+    const {
+      path: acceptedPath,
+      body: acceptedBody,
+      query: acceptedQuery
+    } = this[kAcceptedParams]['prometheus.remote_write']
+
+    const userQuery = params?.querystring
+    const querystring: Record<string, any> = userQuery != null ? { ...userQuery } : {}
+
+    let body: any = params.body ?? undefined
+    for (const key in params) {
+      if (acceptedBody.includes(key)) {
+        // @ts-expect-error
+        body = params[key]
+      } else if (acceptedPath.includes(key)) {
+        continue
+      } else if (key !== 'body' && key !== 'querystring') {
+        if (acceptedQuery.includes(key) || commonQueryParams.includes(key)) {
+          // @ts-expect-error
+          querystring[key] = params[key]
+        } else {
+          body = body ?? {}
+          // @ts-expect-error
+          body[key] = params[key]
+        }
+      }
+    }
+
+    let method = ''
+    let path = ''
+    if (params.dataset != null && params.namespace != null) {
+      method = 'POST'
+      path = `/_prometheus/metrics/${encodeURIComponent(params.dataset.toString())}/${encodeURIComponent(params.namespace.toString())}/api/v1/write`
+    } else if (params.dataset != null) {
+      method = 'POST'
+      path = `/_prometheus/metrics/${encodeURIComponent(params.dataset.toString())}/api/v1/write`
+    } else {
+      method = 'POST'
+      path = '/_prometheus/api/v1/write'
+    }
+    const meta: TransportRequestMetadata = {
+      name: 'prometheus.remote_write',
+      pathParts: {
+        dataset: params.dataset,
+        namespace: params.namespace
+      },
+      acceptedParams: {
+        path: ['dataset', 'namespace'],
+        body: ['write_message'],
+        query: []
+      }
+    }
+    return await this.transport.request({ path, method, querystring, body, meta }, options)
+  }
+
+  /**
+    * Find Prometheus series. Get the time series that match the given selectors. The endpoint mirrors the Prometheus `/api/v1/series` endpoint. GET requests send parameters in the query string. On Serverless and on Elasticsearch 9.5.0 and later, POST requests send the same parameters as an `application/x-www-form-urlencoded` body. Form-encoded POST requests are accepted only on authenticated TLS connections. If you send the same parameter in both the query string and the form body, the API returns `400` with the standard Elasticsearch error body.
+    * @see {@link https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-prometheus-series | Elasticsearch API documentation}
+    */
+  async series (this: That, params: T.PrometheusSeriesRequest, options?: TransportRequestOptionsWithOutMeta): Promise<T.PrometheusSeriesResponse>
+  async series (this: That, params: T.PrometheusSeriesRequest, options?: TransportRequestOptionsWithMeta): Promise<TransportResult<T.PrometheusSeriesResponse, unknown>>
+  async series (this: That, params: T.PrometheusSeriesRequest, options?: TransportRequestOptions): Promise<T.PrometheusSeriesResponse>
+  async series (this: That, params: T.PrometheusSeriesRequest, options?: TransportRequestOptions): Promise<any> {
+    const {
+      path: acceptedPath
+    } = this[kAcceptedParams]['prometheus.series']
+
+    const userQuery = params?.querystring
+    const querystring: Record<string, any> = userQuery != null ? { ...userQuery } : {}
+
+    let body: Record<string, any> | string | undefined
+    const userBody = params?.body
+    if (userBody != null) {
+      if (typeof userBody === 'string') {
+        body = userBody
+      } else {
+        body = { ...userBody }
+      }
+    }
+
+    for (const key in params) {
+      if (acceptedPath.includes(key)) {
+        continue
+      } else if (key !== 'body' && key !== 'querystring') {
+        // @ts-expect-error
+        querystring[key] = params[key]
+      }
+    }
+
+    let method = ''
+    let path = ''
+    if (params.index != null) {
+      method = body != null ? 'POST' : 'GET'
+      path = `/_prometheus/${encodeURIComponent(params.index.toString())}/api/v1/series`
+    } else {
+      method = body != null ? 'POST' : 'GET'
+      path = '/_prometheus/api/v1/series'
+    }
+    const meta: TransportRequestMetadata = {
+      name: 'prometheus.series',
+      pathParts: {
+        index: params.index
+      },
+      acceptedParams: {
+        path: ['index'],
+        body: [],
+        query: ['match[]', 'start', 'end', 'limit']
+      }
+    }
+    return await this.transport.request({ path, method, querystring, body, meta }, options)
+  }
+
+  /**
     * Get Prometheus build information. Get Elasticsearch build information in the format of the Prometheus `/api/v1/status/buildinfo` endpoint. Prometheus-compatible clients, such as Grafana, call this endpoint to identify the backend and the features it supports.
-    * @see {@link https://www.elastic.co/docs/api/doc/elasticsearch#TODO | Elasticsearch API documentation}
+    * @see {@link https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-prometheus-status-buildinfo | Elasticsearch API documentation}
     */
   async statusBuildinfo (this: That, params?: T.PrometheusStatusBuildinfoRequest, options?: TransportRequestOptionsWithOutMeta): Promise<T.PrometheusStatusBuildinfoResponse>
   async statusBuildinfo (this: That, params?: T.PrometheusStatusBuildinfoRequest, options?: TransportRequestOptionsWithMeta): Promise<TransportResult<T.PrometheusStatusBuildinfoResponse, unknown>>
