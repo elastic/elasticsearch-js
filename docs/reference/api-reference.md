@@ -5770,11 +5770,11 @@ This could be a built-in analyzer, or an analyzer that’s been configured in th
 - **`field` (Optional, string)**: Field used to derive the analyzer.
 To use this parameter, you must specify an index.
 If specified, the `analyzer` parameter overrides this value.
-- **`filter` (Optional, string \| { type } \| { type } \| { type } \| { type, preserve_original } \| { type } \| { type } \| { type, ignored_scripts, output_unigrams } \| { type } \| { type } \| { type, common_words, common_words_path, ignore_case, query_mode } \| { type, filter, script } \| { type } \| { type } \| { type, delimiter, encoding } \| { type } \| { type, max_gram, min_gram, side, preserve_original } \| { type, articles, articles_path, articles_case } \| { type, max_output_size, separator } \| { type } \| { type } \| { type } \| { type } \| { type } \| { type, dedup, dictionary, locale, longest_only } \| { type, hyphenation_patterns_path, no_sub_matches, no_overlapping_matches } \| { type } \| { type, mode, types } \| { type, keep_words, keep_words_case, keep_words_path } \| { type, ignore_case, keywords, keywords_path, keywords_pattern } \| { type } \| { type } \| { type, max, min } \| { type, consume_all_tokens, max_token_count } \| { type, language } \| { type, bucket_count, hash_count, hash_set_size, with_rotation } \| { type, filters, preserve_original } \| { type, max_gram, min_gram, preserve_original } \| { type, stoptags } \| { type, patterns, preserve_original } \| { type, all, flags, pattern, replacement } \| { type } \| { type } \| { type } \| { type, script } \| { type } \| { type } \| { type } \| { type } \| { type } \| { type } \| { type, filler_token, max_shingle_size, min_shingle_size, output_unigrams, output_unigrams_if_no_shingles, token_separator } \| { type, language } \| { type } \| { type, rules, rules_path } \| { type, language } \| { type, ignore_case, remove_trailing, stopwords, stopwords_path } \| { type } \| { type } \| { type } \| { type, length } \| { type, only_on_same_position } \| { type } \| { type, adjust_offsets, ignore_keywords } \| { type } \| { type, stopwords } \| { type, minimum_length } \| { type, use_romaji } \| { type, stoptags } \| { type, alternate, caseFirst, caseLevel, country, decomposition, hiraganaQuaternaryMode, language, numeric, rules, strength, variableTop, variant } \| { type, unicode_set_filter } \| { type, name } \| { type, dir, id } \| { type, encoder, languageset, max_code_len, name_type, replace, rule_type } \| { type }[])**: Array of token filters used to apply after the tokenizer.
+- **`filter` (Optional, string \| { type } \| { type } \| { type } \| { type, preserve_original } \| { type } \| { type } \| { type, ignored_scripts, output_unigrams } \| { type } \| { type } \| { type, common_words, common_words_path, ignore_case, query_mode } \| { type, filter, script } \| { type } \| { type } \| { type, delimiter, encoding } \| { type } \| { type, max_gram, min_gram, side, preserve_original } \| { type, articles, articles_path, articles_case } \| { type, max_output_size, separator } \| { type } \| { type } \| { type } \| { type } \| { type } \| { type, dedup, dictionary, locale, longest_only } \| { type, hyphenation_patterns_path, no_sub_matches, no_overlapping_matches } \| { type } \| { type, mode, types } \| { type, keep_words, keep_words_case, keep_words_path } \| { type, ignore_case, keywords, keywords_path, keywords_pattern } \| { type } \| { type } \| { type, max, min } \| { type, consume_all_tokens, max_token_count } \| { type, language } \| { type, bucket_count, hash_count, hash_set_size, with_rotation } \| { type, filters, preserve_original } \| { type, max_gram, min_gram, preserve_original } \| { type, stoptags } \| { type, patterns, preserve_original } \| { type, all, flags, pattern, replacement } \| { type } \| { type } \| { type } \| { type, script } \| { type } \| { type } \| { type } \| { type } \| { type } \| { type } \| { type, filler_token, max_shingle_size, min_shingle_size, output_unigrams, output_unigrams_if_no_shingles, token_separator } \| { type, language } \| { type } \| { type, rules, rules_path } \| { type, language } \| { type, ignore_case, remove_trailing, stopwords, stopwords_path } \| { type } \| { type } \| { type } \| { type, length } \| { type, only_on_same_position } \| { type } \| { type, adjust_offsets, ignore_keywords } \| { type } \| { type, stopwords } \| { type, minimum_length } \| { type, use_romaji } \| { type, stoptags } \| { type, alternate, caseFirst, caseLevel, country, decomposition, hiraganaQuaternaryMode, language, numeric, rules, strength, variableTop, variant } \| { type, unicode_set_filter } \| { type, name } \| { type, dir, id } \| { type, encoder, languageset, max_code_len, name_type, replace, rule_type } \| { type } \| { type, stopwords, stopwords_path, ignore_case, remove_trailing } \| { type } \| { type, stopwords, stopwords_path, ignore_case, remove_trailing } \| { type }[])**: Array of token filters used to apply after the tokenizer.
 - **`normalizer` (Optional, string)**: Normalizer to use to convert text into a single token.
 - **`text` (Optional, string \| string[])**: Text to analyze.
 If an array of strings is provided, it is analyzed as a multi-value field.
-- **`tokenizer` (Optional, string \| { type, tokenize_on_chars, max_token_length } \| { type, max_token_length } \| { type, custom_token_chars, max_gram, min_gram, token_chars } \| { type, buffer_size } \| { type } \| { type } \| { type, custom_token_chars, max_gram, min_gram, token_chars } \| { type, buffer_size, delimiter, replacement, reverse, skip } \| { type, flags, group, pattern } \| { type, pattern } \| { type, pattern } \| { type, max_token_length } \| { type } \| { type, max_token_length } \| { type, max_token_length } \| { type, rule_files } \| { type, discard_punctuation, mode, nbest_cost, nbest_examples, user_dictionary, user_dictionary_rules, discard_compound_token } \| { type, decompound_mode, discard_punctuation, user_dictionary, user_dictionary_rules })**: Tokenizer to use to convert text into tokens.
+- **`tokenizer` (Optional, string \| { type, tokenize_on_chars, max_token_length } \| { type, max_token_length } \| { type, custom_token_chars, max_gram, min_gram, token_chars } \| { type, buffer_size } \| { type } \| { type } \| { type, custom_token_chars, max_gram, min_gram, token_chars } \| { type, buffer_size, delimiter, replacement, reverse, skip } \| { type, flags, group, pattern } \| { type, pattern } \| { type, pattern } \| { type, max_token_length } \| { type } \| { type, max_token_length } \| { type, max_token_length } \| { type, rule_files } \| { type, discard_punctuation, mode, nbest_cost, nbest_examples, user_dictionary, user_dictionary_rules, discard_compound_token, lenient } \| { type, decompound_mode, discard_punctuation, user_dictionary, user_dictionary_rules } \| { type } \| { type })**: Tokenizer to use to convert text into tokens.
 
 ## client.indices.cancelMigrateReindex [_indices.cancel_migrate_reindex]
 Cancel a migration reindex operation.
@@ -12069,13 +12069,189 @@ A list of the following options: `_all`, `rest_actions`, `aggregations`.
 - **`timeout` (Optional, string \| -1 \| 0)**: Period to wait for a response.
 If no response is received before the timeout expires, the request fails and returns an error.
 
+## client.prometheus.labelValues [_prometheus.label_values]
+Get Prometheus label values.
+
+Get the sorted deduplicated values of one label on the matching time series.
+Label names can use the OpenMetrics `U__` encoding for characters that are not valid in Prometheus label names.
+An unknown label returns an empty list.
+The endpoint mirrors the Prometheus `/api/v1/label/{name}/values` endpoint.
+
+[Endpoint documentation](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-prometheus-label-values)
+
+```ts
+client.prometheus.labelValues({ name })
+```
+
+### Arguments [_arguments_prometheus.label_values]
+
+#### Request (object) [_request_prometheus.label_values]
+- **`name` (string)**: The name of the label.
+- **`index` (Optional, string)**: An index expression that restricts which indices are considered, for example `metrics-generic.prometheus-*`.
+If you omit it, the default expression `metrics-*` is used.
+Only indices with `index.mode: time_series` are considered.
+- **`match[]` (Optional, string[])**: Repeated series selectors, for example `up{job="prometheus"}`. If you omit all of them, every series in the time range is considered.
+- **`start` (Optional, string)**: The start of the time range, as an RFC 3339 timestamp or Unix time in seconds.
+Defaults to 24 hours before `end`.
+- **`end` (Optional, string)**: The end of the time range, as an RFC 3339 timestamp or Unix time in seconds.
+Defaults to the current time.
+- **`limit` (Optional, number)**: The maximum number of label values to return. `0` means no limit from the request.
+
+## client.prometheus.labels [_prometheus.labels]
+Get Prometheus label names.
+
+Get the sorted names of the labels present on the matching time series.
+The endpoint mirrors the Prometheus `/api/v1/labels` endpoint.
+
+[Endpoint documentation](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-prometheus-labels)
+
+```ts
+client.prometheus.labels({ ... })
+```
+
+### Arguments [_arguments_prometheus.labels]
+
+#### Request (object) [_request_prometheus.labels]
+- **`index` (Optional, string)**: An index expression that restricts which indices are considered, for example `metrics-generic.prometheus-*`.
+If you omit it, the default expression `metrics-*` is used.
+Only indices with `index.mode: time_series` are considered.
+- **`match[]` (Optional, string[])**: Repeated series selectors, for example `up{job="prometheus"}`. If you omit all of them, every series in the time range is considered.
+- **`start` (Optional, string)**: The start of the time range, as an RFC 3339 timestamp or Unix time in seconds.
+Defaults to 24 hours before `end`.
+- **`end` (Optional, string)**: The end of the time range, as an RFC 3339 timestamp or Unix time in seconds.
+Defaults to the current time.
+- **`limit` (Optional, number)**: The maximum number of label names to return. `0` means no limit from the request.
+
+## client.prometheus.metadata [_prometheus.metadata]
+Get Prometheus metric metadata.
+
+Get the type and unit of the metrics in time series data streams, over a fixed 24-hour lookback.
+The `help` field is always an empty string.
+The endpoint mirrors the Prometheus `/api/v1/metadata` endpoint, without `match[]`, `start` and `end`.
+
+[Endpoint documentation](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-prometheus-metadata)
+
+```ts
+client.prometheus.metadata({ ... })
+```
+
+### Arguments [_arguments_prometheus.metadata]
+
+#### Request (object) [_request_prometheus.metadata]
+- **`index` (Optional, string)**: An index expression that restricts which indices are considered, for example `metrics-generic.prometheus-*`.
+If you omit it, the default expression `metrics-*` is used.
+Only indices with `index.mode: time_series` are considered.
+- **`metric` (Optional, string)**: Restricts the response to one metric name.
+- **`limit` (Optional, number)**: The maximum number of distinct metrics to return. `0` means no limit from the request.
+- **`limit_per_metric` (Optional, number)**: The maximum number of metadata entries to return for each metric. `0` means no limit from the request.
+
+## client.prometheus.query [_prometheus.query]
+Run a PromQL instant query.
+
+Evaluate a PromQL expression at a single instant and return vector data.
+The endpoint mirrors the Prometheus `/api/v1/query` endpoint.
+POST requests carry the parameters as an `application/x-www-form-urlencoded` body and are accepted only on authenticated TLS connections.
+
+[Endpoint documentation](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-prometheus-query)
+
+```ts
+client.prometheus.query({ query })
+```
+
+### Arguments [_arguments_prometheus.query]
+
+#### Request (object) [_request_prometheus.query]
+- **`query` (string)**: The PromQL expression to evaluate.
+- **`index` (Optional, string)**: An index expression that restricts which indices are considered, for example `metrics-generic.prometheus-*`.
+If you omit it, the default expression `metrics-*` is used.
+Only indices with `index.mode: time_series` are considered.
+- **`time` (Optional, string)**: The evaluation instant, as an RFC 3339 timestamp or Unix time in seconds.
+Defaults to the current time.
+- **`limit` (Optional, number)**: The maximum number of series to return. `0` means no limit from the request.
+- **`timeout` (Optional, string)**: The evaluation timeout, as a number of seconds or a duration such as `30s`.
+It must be positive and is capped by the `xpack.prometheus.query.timeout` cluster setting.
+
+## client.prometheus.queryRange [_prometheus.query_range]
+Run a PromQL range query.
+
+Evaluate a PromQL expression over a time range and return matrix data.
+The endpoint mirrors the Prometheus `/api/v1/query_range` endpoint.
+
+[Endpoint documentation](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-prometheus-query-range)
+
+```ts
+client.prometheus.queryRange({ query, start, end, step })
+```
+
+### Arguments [_arguments_prometheus.query_range]
+
+#### Request (object) [_request_prometheus.query_range]
+- **`query` (string)**: The PromQL expression to evaluate.
+- **`start` (string)**: The start of the range, as an RFC 3339 timestamp or Unix time in seconds.
+- **`end` (string)**: The end of the range, as an RFC 3339 timestamp or Unix time in seconds.
+- **`step` (string)**: The resolution between samples, as a number of seconds or a duration such as `30s` or `1h30m`.
+- **`index` (Optional, string)**: An index expression that restricts which indices are considered, for example `metrics-generic.prometheus-*`.
+If you omit it, the default expression `metrics-*` is used.
+Only indices with `index.mode: time_series` are considered.
+- **`limit` (Optional, number)**: The maximum number of series to return. `0` means no limit from the request.
+- **`timeout` (Optional, string)**: The evaluation timeout, as a number of seconds or a duration such as `30s`.
+It must be positive and is capped by the `xpack.prometheus.query.timeout` cluster setting.
+
+## client.prometheus.remoteWrite [_prometheus.remote_write]
+Ingest Prometheus remote write data.
+
+Index Prometheus time series into metrics data streams.
+The request body is a Prometheus remote write 1.0 message: a protobuf `WriteRequest` sent with the content type `application/x-protobuf`, usually snappy-compressed (`Content-Encoding: snappy`).
+A message that declares another `proto` parameter in its content type is rejected with `415 Unsupported Media Type`, so that Prometheus can fall back to remote write 1.0.
+Samples go to the `metrics-{dataset}.prometheus-{namespace}` data stream.
+In 9.6 and later, exemplars go to the `exemplars-{dataset}.prometheus-{namespace}` data stream.
+The `data_stream_dataset` and `data_stream_namespace` labels of a time series override the dataset and namespace from the path.
+
+[Endpoint documentation](https://www.elastic.co/docs/api/elasticsearch/operation/operation-prometheus-remote-write)
+
+```ts
+client.prometheus.remoteWrite({ ... })
+```
+
+### Arguments [_arguments_prometheus.remote_write]
+
+#### Request (object) [_request_prometheus.remote_write]
+- **`dataset` (Optional, string)**: The data stream dataset. The value is sanitized rather than rejected.
+- **`namespace` (Optional, string)**: The data stream namespace. The value is sanitized rather than rejected.
+- **`write_message` (Optional, binary)**
+
+## client.prometheus.series [_prometheus.series]
+Find Prometheus series.
+
+Get the time series that match the given selectors.
+The endpoint mirrors the Prometheus `/api/v1/series` endpoint.
+
+[Endpoint documentation](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-prometheus-series)
+
+```ts
+client.prometheus.series({ match[] })
+```
+
+### Arguments [_arguments_prometheus.series]
+
+#### Request (object) [_request_prometheus.series]
+- **`match[]` (string[])**: Repeated series selectors, for example `up{job="prometheus"}`. At least one is required.
+- **`index` (Optional, string)**: An index expression that restricts which indices are considered, for example `metrics-generic.prometheus-*`.
+If you omit it, the default expression `metrics-*` is used.
+Only indices with `index.mode: time_series` are considered.
+- **`start` (Optional, string)**: The start of the time range, as an RFC 3339 timestamp or Unix time in seconds.
+Defaults to 24 hours before `end`.
+- **`end` (Optional, string)**: The end of the time range, as an RFC 3339 timestamp or Unix time in seconds.
+Defaults to the current time.
+- **`limit` (Optional, number)**: The maximum number of series to return. `0` means no limit from the request.
+
 ## client.prometheus.statusBuildinfo [_prometheus.status_buildinfo]
 Get Prometheus build information.
 
 Get Elasticsearch build information in the format of the Prometheus `/api/v1/status/buildinfo` endpoint.
 Prometheus-compatible clients, such as Grafana, call this endpoint to identify the backend and the features it supports.
 
-[Endpoint documentation](https://www.elastic.co/docs/api/doc/elasticsearch#TODO)
+[Endpoint documentation](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-prometheus-status-buildinfo)
 
 ```ts
 client.prometheus.statusBuildinfo({ ... })
