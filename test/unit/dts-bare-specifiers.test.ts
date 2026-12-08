@@ -31,15 +31,22 @@ function bareSpecifiers (content: string): string[] {
   return specs
 }
 
-test('esm declaration files have no bare specifier ending in .js', async t => {
+test('esm declaration files use valid extensions on external bare specifiers', async t => {
   for (const file of declarationFiles(join(root, 'esm'))) {
     for (const spec of bareSpecifiers(readFileSync(file, 'utf8'))) {
-      t.notMatch(spec, /\.js$/, `${relative(root, file)}: bare specifier '${spec}' must not end in .js`)
+      if (spec.startsWith('@elastic/transport/lib/')) {
+        t.match(spec, /\.js$/, `${relative(root, file)}: '${spec}' must end in .js to resolve ESM types`)
+      } else {
+        t.notMatch(spec, /\.js$/, `${relative(root, file)}: bare specifier '${spec}' must not end in .js`)
+      }
     }
   }
 })
 
 test('esm and lib declaration files agree on bare specifiers', async t => {
+  const normalize = (spec: string): string =>
+    spec.startsWith('@elastic/transport/lib/') ? spec.replace(/\.js$/, '') : spec
+
   for (const esmFile of declarationFiles(join(root, 'esm'))) {
     const rel = relative(join(root, 'esm'), esmFile)
     const libFile = join(root, 'lib', rel)
@@ -50,7 +57,7 @@ test('esm and lib declaration files agree on bare specifiers', async t => {
       continue // esm-only files (e.g. package.json shims) have no lib counterpart
     }
     t.same(
-      bareSpecifiers(readFileSync(esmFile, 'utf8')).sort(),
+      bareSpecifiers(readFileSync(esmFile, 'utf8')).map(normalize).sort(),
       bareSpecifiers(libContent).sort(),
       `bare specifiers must match between esm/${rel} and lib/${rel}`
     )
