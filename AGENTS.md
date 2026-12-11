@@ -56,6 +56,6 @@ node -e "require('fs').writeFileSync('file.json', JSON.stringify({type:'module'}
 
 All markdown instructions authored for other agents must be as concise as possible.
 
-If a specific action you learned to do better will be useful to other agents doing the same task in the future, but may not be needed for ALL agent-related tasks, create or update skills in `.claude/skills/`.
+If a specific action you learned to do better will be useful to other agents doing the same task in the future, but may not be needed for ALL agent-related tasks, create or update skills in `.claude/skills/`. Libra reads review skills from `.agents/skills/<name>/SKILL.md` on the default branch.
 
 If you learned something that will be useful to any contributor to this project, update `AGENTS.md`.
