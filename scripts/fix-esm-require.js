@@ -46,12 +46,12 @@ injectCreateRequire(
 )
 
 // Fix module specifiers in emitted ESM declaration files that tsc-esm-fix gets wrong:
-//  1. It appends `.js` to bare specifiers pointing at external packages
-//     (e.g. `apache-arrow/Arrow.node` -> `.node.js`). A published package never ships
-//     a `.js.d.ts`, so that suffix never resolves for type-checking. Strip it.
+//  1. It appends `.js` to `apache-arrow/` bare specifiers (e.g. `apache-arrow/Arrow.node`
+//     -> `.node.js`), which do not resolve for type-checking. Strip `.js` for `apache-arrow/`
+//     only; keep `.js` on `@elastic/transport/lib/*` so TypeScript hits its ESM `import`
+//     export condition instead of falling through to CJS `lib/*.d.ts`.
 //  2. It does NOT append `.js` to relative `declare module './x'` specifiers, so ESM
 //     module augmentation fails to match its target under NodeNext. Append it.
-// Relative/absolute specifiers are left untouched.
 function fixEsmDeclarations (dir) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const fullPath = path.join(dir, entry.name)
@@ -59,10 +59,7 @@ function fixEsmDeclarations (dir) {
       fixEsmDeclarations(fullPath)
     } else if (entry.name.endsWith('.d.ts')) {
       const content = fs.readFileSync(fullPath, 'utf8')
-      let fixed = content.replace(/((?:from|import\()\s*)(['"])([^'"]+)\.js\2/g, (match, pre, quote, spec) => {
-        if (spec.startsWith('.') || spec.startsWith('/')) return match
-        return `${pre}${quote}${spec}${quote}`
-      })
+      let fixed = content.replace(/((?:from|import\()\s*)(['"])(apache-arrow\/[^'"]+)\.js\2/g, '$1$2$3$2')
       fixed = fixed.replace(/(declare module\s+)(['"])(\.[^'"]+)\2/g, (match, pre, quote, spec) => {
         if (/\.(js|mjs|cjs|json)$/.test(spec)) return match
         return `${pre}${quote}${spec}.js${quote}`
