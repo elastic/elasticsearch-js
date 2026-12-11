@@ -112,6 +112,7 @@ test('Redaction options should merge, not overwrite', t => {
   const client = new Client({
     node: 'http://localhost:9200',
     redaction: {
+      type: 'replace',
       additionalKeys: ['foo'],
     }
   })

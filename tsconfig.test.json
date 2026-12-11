@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "declaration": false,
+    "declarationMap": false,
+    "noUnusedLocals": false,
+    "skipLibCheck": true,
+    "rootDir": "."
+  },
+  "include": [
+    "test/unit/**/*.ts",
+    "test/utils/**/*.ts"
+  ]
+}

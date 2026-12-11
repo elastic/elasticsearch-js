@@ -120,7 +120,7 @@ test('ES|QL helper', t => {
         Connection: MockConnection
       })
 
-      const result = await client.helpers.esql({ query: 'FROM sample_data' }).toArrowTable()
+      const result = await client.helpers.esql({ query: 'FROM sample_data' }).toArrowTable() as arrow.Table
       t.ok(result instanceof arrow.Table)
 
       const testRecords = [
@@ -216,7 +216,7 @@ test('ES|QL helper', t => {
         Connection: MockConnection
       })
 
-      const result = await client.helpers.esql({ query: 'FROM sample_data' }).toArrowReader()
+      const result = await client.helpers.esql({ query: 'FROM sample_data' }).toArrowReader() as arrow.AsyncRecordBatchStreamReader
       t.ok(result.isStream())
 
       let count = 0
@@ -298,7 +298,7 @@ test('ES|QL helper', t => {
         Connection: MockConnection
       })
 
-      const result = await client.helpers.esql({ query: 'FROM sample_data' }).toArrowReader()
+      const result = await client.helpers.esql({ query: 'FROM sample_data' }).toArrowReader() as arrow.AsyncRecordBatchStreamReader
       t.ok(result.isStream())
 
       let counter = 0
