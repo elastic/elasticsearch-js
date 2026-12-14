@@ -5924,6 +5924,11 @@ At that point, Elasticsearch will try to allocate any replicas and may decide to
 
 Because the clone operation creates a new index to clone the shards to, the wait for active shards setting on index creation applies to the clone index action as well.
 
+**Security requirements for aliases**
+
+If the request body defines `aliases`, you need the `manage` index privilege on each of those aliases and on the target index.
+Your permissions on each alias must be a subset of your permissions on the target index.
+
 [Endpoint documentation](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-indices-clone)
 
 ```ts
@@ -7178,7 +7183,7 @@ client.indices.putDataLifecycle({ name })
 - **`name` (string \| string[])**: List of data streams used to limit the request.
 Supports wildcards (`*`).
 To target all data streams use `*` or `_all`.
-- **`data_retention` (Optional, string \| -1 \| 0)**: If defined, every document added to this data stream will be stored at least for this time frame.
+- **`data_retention` (Optional, string)**: If defined, every document added to this data stream will be stored at least for this time frame.
 Any time after this duration the document could be deleted.
 When empty, every document in this data stream will be stored indefinitely.
 - **`downsampling` (Optional, { after, fixed_interval }[])**: The downsampling configuration to execute for the managed backing index after rollover.
@@ -7898,6 +7903,13 @@ If you roll over an index alias that points to only one index, the API creates a
 
 NOTE: A rollover creates a new index and is subject to the `wait_for_active_shards` setting.
 
+**Security requirements for the new index and its aliases**
+
+If the request specifies the name of the new index, you also need the `create_index` index privilege on that name.
+If the request body defines `aliases`, you need the `manage` index privilege on each of those aliases, on the rollover target, and on the name of the new index when the request specifies one.
+Your permissions on each alias must be a subset of your permissions on the rollover target.
+If the request body defines `aliases`, the request is rejected if the rollover target is restricted by document level security or field level security.
+
 **Increment index names for an alias**
 
 When you roll over an index alias, you can specify a name for the new index.
@@ -8052,6 +8064,11 @@ IMPORTANT: Indices can only be shrunk if they satisfy the following requirements
 * The index must not contain more than 2,147,483,519 documents in total across all shards that will be shrunk into a single shard on the target index as this is the maximum number of docs that can fit into a single shard.
 * The node handling the shrink process must have sufficient free disk space to accommodate a second copy of the existing index.
 
+**Security requirements for aliases**
+
+If the request body defines `aliases`, you need the `manage` index privilege on each of those aliases and on the target index.
+Your permissions on each alias must be a subset of your permissions on the target index.
+
 [Endpoint documentation](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-indices-shrink)
 
 ```ts
@@ -8175,6 +8192,11 @@ IMPORTANT: Indices can only be split if they satisfy the following requirements:
 * The number of primary shards in the target index must be a multiple of the number of primary shards in the source index.
 * The number of primary shards in the target index must be a divisor of the source index's `index.number_of_routing_shards`.
 * The node handling the split process must have sufficient free disk space to accommodate a second copy of the existing index.
+
+**Security requirements for aliases**
+
+If the request body defines `aliases`, you need the `manage` index privilege on each of those aliases and on the target index.
+Your permissions on each alias must be a subset of your permissions on the target index.
 
 [Endpoint documentation](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-indices-split)
 
@@ -12329,6 +12351,9 @@ client.prometheus.labelValues({ name })
 
 #### Request (object) [_request_prometheus.label_values]
 - **`name` (string)**: The name of the label.
+
+On Serverless and on Elasticsearch 9.7.0 and later, a one-day read limit applies when this path part is `__name__`.
+Values of any other label use the requested range.
 - **`index` (Optional, string)**: An index expression that restricts which indices are considered, for example `metrics-generic.prometheus-*`.
 If you omit it, the default expression `metrics-*` is used.
 Only indices with `index.mode: time_series` are considered.
@@ -12336,8 +12361,28 @@ An alias is accepted and index privileges are checked against that alias name.
 - **`match[]` (Optional, string[])**: Repeated series selectors, for example `up{job="prometheus"}`. If you omit all of them, every series in the time range is considered.
 - **`start` (Optional, string)**: The start of the time range, as an RFC 3339 timestamp or Unix time in seconds.
 Defaults to 24 hours before `end`.
+
+On Serverless and on Elasticsearch 9.7.0 and later, when `name` is `__name__`, this value is the lower bound of the range.
+If it is at most one day before `end`, the endpoint reads from this value.
+If it is earlier than that, the endpoint instead reads from one day before `end`, and the response includes a warning.
+The default of 24 hours before `end` is within that limit, so it is read in full.
+Values of any other label use the requested range.
+
+On Elasticsearch 9.7.0 and later, `esql.query.metrics_info_max_time_range` changes how far before `end` this value is honored.
+To remove the limit, use a setting value of `-1`.
+`esql.query.metrics_info_max_time_range` is not available on Serverless.
 - **`end` (Optional, string)**: The end of the time range, as an RFC 3339 timestamp or Unix time in seconds.
 Defaults to the current time.
+
+On Serverless and on Elasticsearch 9.7.0 and later, when `name` is `__name__`, this value is the upper bound of the range.
+The one-day limit is counted back from this value: the endpoint reads the most recent day that ends at `end`, or from `start` if `start` is later than one day before `end`.
+The limit does not move `end`.
+If this value is in the future, the limit is counted back from the current time instead.
+Values of any other label use the requested range.
+
+On Elasticsearch 9.7.0 and later, `esql.query.metrics_info_max_time_range` changes how far back from this value is read.
+To remove the limit, use a setting value of `-1`.
+`esql.query.metrics_info_max_time_range` is not available on Serverless.
 - **`limit` (Optional, number)**: The maximum number of label values to return.
 `0` means no limit from the request.
 The cluster can still truncate the response with the `esql.query.result_truncation_max_size` setting.
@@ -12369,8 +12414,26 @@ An alias is accepted and index privileges are checked against that alias name.
 - **`match[]` (Optional, string[])**: Repeated series selectors, for example `up{job="prometheus"}`. If you omit all of them, every series in the time range is considered.
 - **`start` (Optional, string)**: The start of the time range, as an RFC 3339 timestamp or Unix time in seconds.
 Defaults to 24 hours before `end`.
+
+On Serverless and on Elasticsearch 9.7.0 and later, this value is the lower bound of the range.
+If it is at most one day before `end`, the endpoint reads from this value.
+If it is earlier than that, the endpoint instead reads from one day before `end`, and the response includes a warning.
+The default of 24 hours before `end` is within that limit, so it is read in full.
+
+On Elasticsearch 9.7.0 and later, `esql.query.metrics_info_max_time_range` changes how far before `end` this value is honored.
+To remove the limit, use a setting value of `-1`.
+`esql.query.metrics_info_max_time_range` is not available on Serverless.
 - **`end` (Optional, string)**: The end of the time range, as an RFC 3339 timestamp or Unix time in seconds.
 Defaults to the current time.
+
+On Serverless and on Elasticsearch 9.7.0 and later, this value is the upper bound of the range.
+The one-day limit is counted back from this value: the endpoint reads the most recent day that ends at `end`, or from `start` if `start` is later than one day before `end`.
+The limit does not move `end`.
+If this value is in the future, the limit is counted back from the current time instead.
+
+On Elasticsearch 9.7.0 and later, `esql.query.metrics_info_max_time_range` changes how far back from this value is read.
+To remove the limit, use a setting value of `-1`.
+`esql.query.metrics_info_max_time_range` is not available on Serverless.
 - **`limit` (Optional, number)**: The maximum number of label names to return.
 `0` means no limit from the request.
 The cluster can still truncate the response with the `esql.query.result_truncation_max_size` setting.
@@ -12378,7 +12441,7 @@ The cluster can still truncate the response with the `esql.query.result_truncati
 ## client.prometheus.metadata [_prometheus.metadata]
 Get Prometheus metric metadata.
 
-Get the type and unit of the metrics in time series data streams, over a fixed 24-hour lookback.
+Get the type and unit of the metrics in time series data streams, over a 24-hour lookback unless `esql.query.metrics_info_max_time_range` is set below 24 hours on Elasticsearch 9.7.0 and later.
 The `help` field is always an empty string.
 The endpoint mirrors the Prometheus `/api/v1/metadata` endpoint, without `match[]`, `start` and `end`.
 
@@ -12566,8 +12629,26 @@ Only indices with `index.mode: time_series` are considered.
 An alias is accepted and index privileges are checked against that alias name.
 - **`start` (Optional, string)**: The start of the time range, as an RFC 3339 timestamp or Unix time in seconds.
 Defaults to 24 hours before `end`.
+
+On Serverless and on Elasticsearch 9.7.0 and later, this value is the lower bound of the range.
+If it is at most one day before `end`, the endpoint reads from this value.
+If it is earlier than that, the endpoint instead reads from one day before `end`, and the response includes a warning.
+The default of 24 hours before `end` is within that limit, so it is read in full.
+
+On Elasticsearch 9.7.0 and later, `esql.query.metrics_info_max_time_range` changes how far before `end` this value is honored.
+To remove the limit, use a setting value of `-1`.
+`esql.query.metrics_info_max_time_range` is not available on Serverless.
 - **`end` (Optional, string)**: The end of the time range, as an RFC 3339 timestamp or Unix time in seconds.
 Defaults to the current time.
+
+On Serverless and on Elasticsearch 9.7.0 and later, this value is the upper bound of the range.
+The one-day limit is counted back from this value: the endpoint reads the most recent day that ends at `end`, or from `start` if `start` is later than one day before `end`.
+The limit does not move `end`.
+If this value is in the future, the limit is counted back from the current time instead.
+
+On Elasticsearch 9.7.0 and later, `esql.query.metrics_info_max_time_range` changes how far back from this value is read.
+To remove the limit, use a setting value of `-1`.
+`esql.query.metrics_info_max_time_range` is not available on Serverless.
 - **`limit` (Optional, number)**: The maximum number of series to return.
 `0` means no limit from the request.
 The cluster can still truncate the response with the `esql.query.result_truncation_max_size` setting.
@@ -12701,10 +12782,17 @@ client.queryRules.putRule({ ruleset_id, rule_id, type, criteria, actions })
 If multiple criteria are specified for a rule, all criteria must be met for the rule to be applied.
 - **`actions` ({ ids, docs })**: The actions to take when the rule is matched.
 The format of this action depends on the rule type.
-- **`priority` (Optional, number)**
+- **`priority` (Optional, number)**: The priority of the rule.
+Rules with a priority are applied first, in ascending order of priority.
+Rules without a priority are applied next, in the order they appear in the ruleset.
+The value must be between 0 and 1000000.
+If the rule has no priority, updating it with this API moves it to the end of the ruleset.
 
 ## client.queryRules.putRuleset [_query_rules.put_ruleset]
 Create or update a query ruleset.
+
+If the ruleset already exists, this request replaces the whole ruleset and deletes any rules that are not in the request body.
+To add or update one rule without changing the others, use the create or update query rule API.
 
 There is a limit of 100 rules per ruleset.
 This limit can be increased by using the `xpack.applications.rules.max_rules_per_ruleset` cluster setting.
