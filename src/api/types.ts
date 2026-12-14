@@ -6618,9 +6618,9 @@ export interface AggregationsCumulativeSumAggregation extends AggregationsPipeli
 }
 
 export interface AggregationsCustomCategorizeTextAnalyzer {
-  char_filter?: string[]
-  tokenizer?: string
-  filter?: string[]
+  char_filter?: AnalysisCharFilter[]
+  tokenizer?: AnalysisTokenizer
+  filter?: AnalysisTokenFilter[]
 }
 
 export interface AggregationsDateHistogramAggregate extends AggregationsMultiBucketAggregateBase<AggregationsDateHistogramBucket> {
@@ -22166,10 +22166,10 @@ export type IndicesIndexSettings = IndicesIndexSettingsKeys
 
 export interface IndicesIndexSettingsAnalysis {
   analyzer?: Record<string, AnalysisAnalyzer>
-  char_filter?: Record<string, AnalysisCharFilter>
-  filter?: Record<string, AnalysisTokenFilter>
+  char_filter?: Record<string, AnalysisCharFilterDefinition>
+  filter?: Record<string, AnalysisTokenFilterDefinition>
   normalizer?: Record<string, AnalysisNormalizer>
-  tokenizer?: Record<string, AnalysisTokenizer>
+  tokenizer?: Record<string, AnalysisTokenizerDefinition>
 }
 
 export interface IndicesIndexSettingsLifecycle {
@@ -39942,9 +39942,9 @@ export interface SecurityGrantApiKeyGrantApiKey {
   /** Expiration time for the API key. By default, API keys never expire. */
   expiration?: DurationLarge
   /** The role descriptors for this API key.
-    * When it is not specified or is an empty array, the API key has a point in time snapshot of permissions of the specified user or access token.
+    * When it is not specified or is an empty object, the API key has a point in time snapshot of permissions of the specified user or access token.
     * If you supply role descriptors, the resultant permissions are an intersection of API keys permissions and the permissions of the user or access token. */
-  role_descriptors?: Record<string, SecurityRoleDescriptor> | Array<Record<string, SecurityRoleDescriptor>>
+  role_descriptors?: Record<string, SecurityRoleDescriptor>
   /** Arbitrary metadata that you want to associate with the API key.
     * It supports nested data structure.
     * Within the `metadata` object, keys beginning with `_` are reserved for system usage. */
