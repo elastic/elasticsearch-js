@@ -3502,9 +3502,9 @@ export interface AggregationsCumulativeSumAggregation extends AggregationsPipeli
 }
 
 export interface AggregationsCustomCategorizeTextAnalyzer {
-  char_filter?: string[]
-  tokenizer?: string
-  filter?: string[]
+  char_filter?: AnalysisCharFilter[]
+  tokenizer?: AnalysisTokenizer
+  filter?: AnalysisTokenFilter[]
 }
 
 export interface AggregationsDateHistogramAggregate extends AggregationsMultiBucketAggregateBase<AggregationsDateHistogramBucket> {
@@ -12005,10 +12005,10 @@ export type IndicesIndexSettings = IndicesIndexSettingsKeys
 
 export interface IndicesIndexSettingsAnalysis {
   analyzer?: Record<string, AnalysisAnalyzer>
-  char_filter?: Record<string, AnalysisCharFilter>
-  filter?: Record<string, AnalysisTokenFilter>
+  char_filter?: Record<string, AnalysisCharFilterDefinition>
+  filter?: Record<string, AnalysisTokenFilterDefinition>
   normalizer?: Record<string, AnalysisNormalizer>
-  tokenizer?: Record<string, AnalysisTokenizer>
+  tokenizer?: Record<string, AnalysisTokenizerDefinition>
 }
 
 export interface IndicesIndexSettingsLifecycle {
@@ -20430,7 +20430,7 @@ export type SecurityGrantApiKeyApiKeyGrantType = 'access_token' | 'password'
 export interface SecurityGrantApiKeyGrantApiKey {
   name: Name
   expiration?: DurationLarge
-  role_descriptors?: Record<string, SecurityRoleDescriptor> | Record<string, SecurityRoleDescriptor>[]
+  role_descriptors?: Record<string, SecurityRoleDescriptor>
   metadata?: Metadata
 }
 
