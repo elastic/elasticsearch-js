@@ -31,6 +31,16 @@ export default class DataRecovery {
   constructor (transport: Transport) {
     this.transport = transport
     this[kAcceptedParams] = {
+      'data_recovery.get_backups': {
+        path: [],
+        body: [],
+        query: [
+          'end_time_before',
+          'master_timeout',
+          'size',
+          'start_time_before'
+        ]
+      },
       'data_recovery.get_recovery': {
         path: [
           'recovery_id'
@@ -38,24 +48,16 @@ export default class DataRecovery {
         body: [],
         query: []
       },
-      'data_recovery.get_recovery_points': {
-        path: [],
-        body: [],
-        query: [
-          'end_time_before',
-          'master_timeout',
-          'size'
-        ]
-      },
       'data_recovery.get_recovery_sources': {
-        path: [],
+        path: [
+          'backup_id'
+        ],
         body: [],
         query: [
-          'expression',
           'include_incomplete_sources',
           'master_timeout',
-          'recovery_point_end_time',
-          'size'
+          'size',
+          'source_patterns'
         ]
       },
       'data_recovery.get_rpo_series': {
@@ -83,7 +85,7 @@ export default class DataRecovery {
       'data_recovery.start_recovery': {
         path: [],
         body: [
-          'recovery_point_end_time',
+          'backup_id',
           'sources',
           'mode',
           'rename_strategy',
@@ -94,6 +96,53 @@ export default class DataRecovery {
         ]
       }
     }
+  }
+
+  /**
+    * Get backups. Get backups from the platform-managed data recovery repository. This API is intended for internal operator use. Backups are returned in descending order by end time. Repository, snapshot, and policy identifiers are not exposed.
+    */
+  async getBackups (this: That, params?: T.DataRecoveryGetBackupsRequest, options?: TransportRequestOptionsWithOutMeta): Promise<T.DataRecoveryGetBackupsResponse>
+  async getBackups (this: That, params?: T.DataRecoveryGetBackupsRequest, options?: TransportRequestOptionsWithMeta): Promise<TransportResult<T.DataRecoveryGetBackupsResponse, unknown>>
+  async getBackups (this: That, params?: T.DataRecoveryGetBackupsRequest, options?: TransportRequestOptions): Promise<T.DataRecoveryGetBackupsResponse>
+  async getBackups (this: That, params?: T.DataRecoveryGetBackupsRequest, options?: TransportRequestOptions): Promise<any> {
+    const {
+      path: acceptedPath
+    } = this[kAcceptedParams]['data_recovery.get_backups']
+
+    const userQuery = params?.querystring
+    const querystring: Record<string, any> = userQuery != null ? { ...userQuery } : {}
+
+    let body: Record<string, any> | string | undefined
+    const userBody = params?.body
+    if (userBody != null) {
+      if (typeof userBody === 'string') {
+        body = userBody
+      } else {
+        body = { ...userBody }
+      }
+    }
+
+    params = params ?? {}
+    for (const key in params) {
+      if (acceptedPath.includes(key)) {
+        continue
+      } else if (key !== 'body' && key !== 'querystring') {
+        // @ts-expect-error
+        querystring[key] = params[key]
+      }
+    }
+
+    const method = 'GET'
+    const path = '/_data_recovery/backups'
+    const meta: TransportRequestMetadata = {
+      name: 'data_recovery.get_backups',
+      acceptedParams: {
+        path: [],
+        body: [],
+        query: ['end_time_before', 'master_timeout', 'size', 'start_time_before']
+      }
+    }
+    return await this.transport.request({ path, method, querystring, body, meta }, options)
   }
 
   /**
@@ -146,54 +195,7 @@ export default class DataRecovery {
   }
 
   /**
-    * Get recovery points. Get recovery points from the platform-managed data recovery repository. This API is intended for internal operator use. Recovery points are returned in descending order by end time. Repository, snapshot, and policy identifiers are not exposed.
-    */
-  async getRecoveryPoints (this: That, params?: T.DataRecoveryGetRecoveryPointsRequest, options?: TransportRequestOptionsWithOutMeta): Promise<T.DataRecoveryGetRecoveryPointsResponse>
-  async getRecoveryPoints (this: That, params?: T.DataRecoveryGetRecoveryPointsRequest, options?: TransportRequestOptionsWithMeta): Promise<TransportResult<T.DataRecoveryGetRecoveryPointsResponse, unknown>>
-  async getRecoveryPoints (this: That, params?: T.DataRecoveryGetRecoveryPointsRequest, options?: TransportRequestOptions): Promise<T.DataRecoveryGetRecoveryPointsResponse>
-  async getRecoveryPoints (this: That, params?: T.DataRecoveryGetRecoveryPointsRequest, options?: TransportRequestOptions): Promise<any> {
-    const {
-      path: acceptedPath
-    } = this[kAcceptedParams]['data_recovery.get_recovery_points']
-
-    const userQuery = params?.querystring
-    const querystring: Record<string, any> = userQuery != null ? { ...userQuery } : {}
-
-    let body: Record<string, any> | string | undefined
-    const userBody = params?.body
-    if (userBody != null) {
-      if (typeof userBody === 'string') {
-        body = userBody
-      } else {
-        body = { ...userBody }
-      }
-    }
-
-    params = params ?? {}
-    for (const key in params) {
-      if (acceptedPath.includes(key)) {
-        continue
-      } else if (key !== 'body' && key !== 'querystring') {
-        // @ts-expect-error
-        querystring[key] = params[key]
-      }
-    }
-
-    const method = 'GET'
-    const path = '/_data_recovery/points'
-    const meta: TransportRequestMetadata = {
-      name: 'data_recovery.get_recovery_points',
-      acceptedParams: {
-        path: [],
-        body: [],
-        query: ['end_time_before', 'master_timeout', 'size']
-      }
-    }
-    return await this.transport.request({ path, method, querystring, body, meta }, options)
-  }
-
-  /**
-    * Get recovery sources. Get the logical sources captured at an exact recovery point in the platform-managed data recovery repository. This API is intended for internal operator use. Repository, snapshot, and policy identifiers are not exposed.
+    * Get recovery sources. Get the logical sources captured in a backup in the platform-managed data recovery repository. This API is intended for internal operator use. Repository, snapshot, and policy identifiers are not exposed.
     */
   async getRecoverySources (this: That, params: T.DataRecoveryGetRecoverySourcesRequest, options?: TransportRequestOptionsWithOutMeta): Promise<T.DataRecoveryGetRecoverySourcesResponse>
   async getRecoverySources (this: That, params: T.DataRecoveryGetRecoverySourcesRequest, options?: TransportRequestOptionsWithMeta): Promise<TransportResult<T.DataRecoveryGetRecoverySourcesResponse, unknown>>
@@ -226,13 +228,16 @@ export default class DataRecovery {
     }
 
     const method = 'GET'
-    const path = '/_data_recovery/sources'
+    const path = `/_data_recovery/backups/${encodeURIComponent(params.backup_id.toString())}/sources`
     const meta: TransportRequestMetadata = {
       name: 'data_recovery.get_recovery_sources',
+      pathParts: {
+        backup_id: params.backup_id
+      },
       acceptedParams: {
-        path: [],
+        path: ['backup_id'],
         body: [],
-        query: ['expression', 'include_incomplete_sources', 'master_timeout', 'recovery_point_end_time', 'size']
+        query: ['include_incomplete_sources', 'master_timeout', 'size', 'source_patterns']
       }
     }
     return await this.transport.request({ path, method, querystring, body, meta }, options)
@@ -333,7 +338,7 @@ export default class DataRecovery {
   }
 
   /**
-    * Start a recovery. Start recovering indices and data streams from a recovery point. This API is intended for internal operator use. Depending on the mode, the sources are either replaced with their state at the recovery point, over the data that currently exists, or recovered under new names. The recovery runs in the background, so the API returns with a `202 Accepted` status once it has started.
+    * Start a recovery. Start recovering indices and data streams from a backup. This API is intended for internal operator use. Depending on the mode, the sources are either replaced with their state at the backup, over the data that currently exists, or recovered under new names. The recovery runs in the background, so the API returns with a `202 Accepted` status once it has started.
     */
   async startRecovery (this: That, params: T.DataRecoveryStartRecoveryRequest, options?: TransportRequestOptionsWithOutMeta): Promise<T.DataRecoveryStartRecoveryResponse>
   async startRecovery (this: That, params: T.DataRecoveryStartRecoveryRequest, options?: TransportRequestOptionsWithMeta): Promise<TransportResult<T.DataRecoveryStartRecoveryResponse, unknown>>
@@ -383,7 +388,7 @@ export default class DataRecovery {
       name: 'data_recovery.start_recovery',
       acceptedParams: {
         path: [],
-        body: ['recovery_point_end_time', 'sources', 'mode', 'rename_strategy', 'metadata'],
+        body: ['backup_id', 'sources', 'mode', 'rename_strategy', 'metadata'],
         query: ['master_timeout']
       }
     }
