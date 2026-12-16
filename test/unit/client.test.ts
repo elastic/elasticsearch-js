@@ -9,6 +9,7 @@ import { setTimeout } from 'node:timers/promises'
 import { test } from 'tap'
 import FakeTimers from '@sinonjs/fake-timers'
 import { Transport, BaseConnectionPool, CloudConnectionPool, WeightedConnectionPool, HttpConnection } from '@elastic/transport'
+import type { RedactionOptions } from '@elastic/transport/lib/Transport'
 import { buildServer, connection } from '../utils'
 import { Client, errors, SniffingTransport } from '../..'
 import * as symbols from '@elastic/transport/lib/symbols'
@@ -111,10 +112,7 @@ test('Custom headers should merge, not overwrite', t => {
 test('Redaction options should merge, not overwrite', t => {
   const client = new Client({
     node: 'http://localhost:9200',
-    redaction: {
-      type: 'replace',
-      additionalKeys: ['foo'],
-    }
+    redaction: { additionalKeys: ['foo'] } as RedactionOptions
   })
   t.equal(client.transport[symbols.kRedaction].type, 'replace')
   t.match(client.transport[symbols.kRedaction].additionalKeys, ['foo'])
