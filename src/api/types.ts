@@ -3207,7 +3207,11 @@ export type SearchFieldSuggester = SearchFieldSuggesterCommonProps & ExactlyOne<
 
 export interface SearchHighlight extends SearchHighlightBase {
   encoder?: SearchHighlighterEncoder
-  fields: Partial<Record<Field, SearchHighlightField>> | Array<Partial<Record<Field, SearchHighlightField>>>
+  /** The fields to retrieve highlights for.
+    * You can use wildcards to specify fields.
+    * Elasticsearch highlights the fields in the order that they are sent, but JSON objects are unordered.
+    * To be explicit about the order in which the fields are highlighted, specify the fields as an array of objects with one field each. */
+  fields: SearchHighlightFields
 }
 
 export interface SearchHighlightBase {
@@ -3274,6 +3278,8 @@ export interface SearchHighlightField extends SearchHighlightBase {
   fragment_offset?: integer
   matched_fields?: Fields
 }
+
+export type SearchHighlightFields = Record<Field, SearchHighlightField> | Array<Partial<Record<Field, SearchHighlightField>>>
 
 export type SearchHighlighterEncoder = 'default' | 'html'
 
@@ -4838,6 +4844,8 @@ export interface DocStats {
 export type Duration = string | -1 | 0
 
 export type DurationLarge = string
+
+export type DurationString = string
 
 export type DurationValue<Unit = unknown> = Unit
 
@@ -6618,9 +6626,9 @@ export interface AggregationsCumulativeSumAggregation extends AggregationsPipeli
 }
 
 export interface AggregationsCustomCategorizeTextAnalyzer {
-  char_filter?: string[]
-  tokenizer?: string
-  filter?: string[]
+  char_filter?: AnalysisCharFilter[]
+  tokenizer?: AnalysisTokenizer
+  filter?: AnalysisTokenFilter[]
 }
 
 export interface AggregationsDateHistogramAggregate extends AggregationsMultiBucketAggregateBase<AggregationsDateHistogramBucket> {
@@ -19797,10 +19805,13 @@ export interface DanglingIndicesListDanglingIndicesResponse {
   dangling_indices: DanglingIndicesListDanglingIndicesDanglingIndex[]
 }
 
-export interface DataRecoveryPoint {
-  /** The time when creation of the recovery point started. */
+export interface DataRecoveryBackup {
+  /** The identifier of the backup.
+    * It is the end time of the backup in ISO 8601 basic format, for example `20261001T100013000Z`. */
+  id: string
+  /** The time when creation of the backup started. */
   start_time: DateTime
-  /** The time when creation of the recovery point completed. */
+  /** The time when creation of the backup completed. */
   end_time: DateTime
 }
 
@@ -19809,12 +19820,15 @@ export interface DataRecoveryRecovery {
   recovery_id: string
   /** The status of the recovery. */
   status: DataRecoveryRecoveryRunStatus
-  /** The recovery point that the sources are recovered from. */
-  recovery_point: DataRecoveryPoint
+  /** The identifier of the backup that the sources are recovered from. */
+  backup_id: string
   /** Whether the sources are recovered in place (`replace`) or under new names (`rename`). */
   destination_mode: DataRecoveryStartRecoveryRecoveryMode
   /** The naming strategy supplied when the recovery was started, if recorded. */
   rename_strategy?: DataRecoveryStartRecoveryRenameStrategy
+  /** The source expressions that were supplied when the recovery was started, as they were written, including any wildcards and `-` exclusions.
+    * The `sources` field lists what they resolved to. It is omitted for a recovery that was started before the expressions were recorded. */
+  requested_sources?: string[]
   /** The sources that the requested source expressions resolved to, with the destinations that they are recovered to. */
   sources: DataRecoveryResolvedRecoverySource[]
   /** The custom metadata that was provided when the recovery was started. */
@@ -19851,7 +19865,7 @@ export interface DataRecoveryRecoveryProgress {
 export type DataRecoveryRecoveryRunStatus = 'running' | 'completed' | 'failed'
 
 export interface DataRecoveryResolvedRecoverySource {
-  /** The name of the index or data stream in the recovery point. */
+  /** The name of the index or data stream in the backup. */
   source: string
   /** The type of the source. */
   type: DataRecoverySourceType
@@ -19860,6 +19874,31 @@ export interface DataRecoveryResolvedRecoverySource {
 }
 
 export type DataRecoverySourceType = 'index' | 'data_stream'
+
+export interface DataRecoveryGetBackupsRequest extends RequestBase {
+  /** Return only backups whose end time is earlier than this value.
+    * The boundary is exclusive and can be set to the last backup's
+    * end time to retrieve the next page. */
+  end_time_before?: DateTime
+  /** The period to wait for the master node.
+    * If the master node is not available before the timeout expires, the request fails and returns an error.
+    * To indicate that the request should never timeout, set it to `-1`. */
+  master_timeout?: Duration
+  /** The maximum number of backups to return. The value must be between 1 and 1000. */
+  size?: integer
+  /** Return only backups whose start time is earlier than this value.
+    * The boundary is exclusive. */
+  start_time_before?: DateTime
+  /** All values in `body` will be added to the request body. */
+  body?: string | { [key: string]: any } & { end_time_before?: never, master_timeout?: never, size?: never, start_time_before?: never }
+  /** All values in `querystring` will be added to the request querystring. */
+  querystring?: { [key: string]: any } & { end_time_before?: never, master_timeout?: never, size?: never, start_time_before?: never }
+}
+
+export interface DataRecoveryGetBackupsResponse {
+  /** Backups in descending order by end time. */
+  backups: DataRecoveryBackup[]
+}
 
 export interface DataRecoveryGetRecoveryRequest extends RequestBase {
   /** The identifier of the recovery, as returned when the recovery was started. */
@@ -19872,30 +19911,8 @@ export interface DataRecoveryGetRecoveryRequest extends RequestBase {
 
 export type DataRecoveryGetRecoveryResponse = DataRecoveryRecovery
 
-export interface DataRecoveryGetRecoveryPointsRequest extends RequestBase {
-  /** Return only recovery points whose end time is earlier than this value.
-    * The boundary is exclusive and can be set to the last recovery point's
-    * end time to retrieve the next page. */
-  end_time_before?: DateTime
-  /** The period to wait for the master node.
-    * If the master node is not available before the timeout expires, the request fails and returns an error.
-    * To indicate that the request should never timeout, set it to `-1`. */
-  master_timeout?: Duration
-  /** The maximum number of recovery points to return. The value must be between 1 and 1000. */
-  size?: integer
-  /** All values in `body` will be added to the request body. */
-  body?: string | { [key: string]: any } & { end_time_before?: never, master_timeout?: never, size?: never }
-  /** All values in `querystring` will be added to the request querystring. */
-  querystring?: { [key: string]: any } & { end_time_before?: never, master_timeout?: never, size?: never }
-}
-
-export interface DataRecoveryGetRecoveryPointsResponse {
-  /** Recovery points in descending order by end time. */
-  recovery_points: DataRecoveryPoint[]
-}
-
 export interface DataRecoveryGetRecoverySourcesRecoverySource {
-  /** Whether the logical source was completely captured in the recovery point.
+  /** Whether the logical source was completely captured in the backup.
     * For a data stream, this includes its backing and failure-store indices. */
   complete: boolean
   /** The name of the index or data stream. */
@@ -19905,29 +19922,29 @@ export interface DataRecoveryGetRecoverySourcesRecoverySource {
 }
 
 export interface DataRecoveryGetRecoverySourcesRequest extends RequestBase {
-  /** A comma-separated list of source expressions to match. Wildcards and exclusions prefixed with `-` are supported. */
-  expression: string | string[]
-  /** If `true`, include logical sources that were not completely captured in the recovery point. */
+  /** The identifier of the backup, as returned when listing backups. */
+  backup_id: string
+  /** If `true`, include logical sources that were not completely captured in the backup. */
   include_incomplete_sources?: boolean
   /** The period to wait for the master node.
     * If the master node is not available before the timeout expires, the request fails and returns an error.
     * To indicate that the request should never timeout, set it to `-1`. */
   master_timeout?: Duration
-  /** The exact end time of the recovery point. */
-  recovery_point_end_time: DateTime
   /** The maximum number of matching sources to return. The value must be between 1 and 1000. */
   size?: integer
+  /** A comma-separated list of source patterns to match. Wildcards and exclusions prefixed with `-` are supported. */
+  source_patterns: string | string[]
   /** All values in `body` will be added to the request body. */
-  body?: string | { [key: string]: any } & { expression?: never, include_incomplete_sources?: never, master_timeout?: never, recovery_point_end_time?: never, size?: never }
+  body?: string | { [key: string]: any } & { backup_id?: never, include_incomplete_sources?: never, master_timeout?: never, size?: never, source_patterns?: never }
   /** All values in `querystring` will be added to the request querystring. */
-  querystring?: { [key: string]: any } & { expression?: never, include_incomplete_sources?: never, master_timeout?: never, recovery_point_end_time?: never, size?: never }
+  querystring?: { [key: string]: any } & { backup_id?: never, include_incomplete_sources?: never, master_timeout?: never, size?: never, source_patterns?: never }
 }
 
 export interface DataRecoveryGetRecoverySourcesResponse {
   /** Whether more matching sources are available than were returned. */
   has_more: boolean
-  /** The selected recovery point. */
-  recovery_point: DataRecoveryPoint
+  /** The selected backup. */
+  backup: DataRecoveryBackup
   /** Matching logical recovery sources ordered by name. */
   sources: DataRecoveryGetRecoverySourcesRecoverySource[]
 }
@@ -20020,9 +20037,9 @@ export interface DataRecoveryStartRecoveryRequest extends RequestBase {
     * If the master node is not available before the timeout expires, the request fails and returns an error.
     * To indicate that the request should never timeout, set it to `-1`. */
   master_timeout?: Duration
-  /** The exact end time of the recovery point to recover from, as a date or epoch milliseconds.
-    * An `end_time` returned when listing recovery points can be passed back as it is. */
-  recovery_point_end_time: DateTime
+  /** The identifier of the backup to recover from.
+    * An `id` returned when listing backups can be passed back as it is. */
+  backup_id: string
   /** The sources to recover. Each value is an index or data stream expression. Wildcards and exclusions prefixed with `-` are supported.
     * The list must not be empty and must not contain blank values. */
   sources: string[]
@@ -20034,16 +20051,16 @@ export interface DataRecoveryStartRecoveryRequest extends RequestBase {
   /** Custom metadata for the recovery. */
   metadata?: Metadata
   /** All values in `body` will be added to the request body. */
-  body?: string | { [key: string]: any } & { master_timeout?: never, recovery_point_end_time?: never, sources?: never, mode?: never, rename_strategy?: never, metadata?: never }
+  body?: string | { [key: string]: any } & { master_timeout?: never, backup_id?: never, sources?: never, mode?: never, rename_strategy?: never, metadata?: never }
   /** All values in `querystring` will be added to the request querystring. */
-  querystring?: { [key: string]: any } & { master_timeout?: never, recovery_point_end_time?: never, sources?: never, mode?: never, rename_strategy?: never, metadata?: never }
+  querystring?: { [key: string]: any } & { master_timeout?: never, backup_id?: never, sources?: never, mode?: never, rename_strategy?: never, metadata?: never }
 }
 
 export interface DataRecoveryStartRecoveryResponse {
   /** The identifier of the recovery that was started. */
   recovery_id: string
-  /** The recovery point that the sources are recovered from. */
-  recovery_point: DataRecoveryPoint
+  /** The backup that the sources are recovered from. */
+  backup: DataRecoveryBackup
   /** The sources that the requested source expressions resolved to, with the destinations that they are recovered to. */
   resolved_sources: DataRecoveryResolvedRecoverySource[]
 }
@@ -21948,9 +21965,9 @@ export interface IndicesDataStreamLifecycle {
   /** If defined, every document added to this data stream will be stored at least for this time frame.
     * Any time after this duration the document could be deleted.
     * When empty, every document in this data stream will be stored indefinitely. */
-  data_retention?: Duration
+  data_retention?: DurationString
   /** The least amount of time data should be kept by elasticsearch. */
-  effective_retention?: Duration
+  effective_retention?: DurationString
   /** Configuration source that can influence the retention of a data stream. */
   retention_determined_by?: IndicesRetentionSource
   /** The list of downsampling rounds to execute as part of this downsampling configuration */
@@ -21964,7 +21981,7 @@ export interface IndicesDataStreamLifecycle {
   /** The period after which data stream backing indices are automatically converted to partially mounted searchable snapshots.
     * This field is valid only on main data stream lifecycles and cannot be set on failure-store lifecycles.
     * @remarks This property is not supported on Elastic Cloud Serverless. */
-  frozen_after?: Duration
+  frozen_after?: DurationString
 }
 
 export interface IndicesDataStreamLifecycleRolloverConditions {
@@ -22031,7 +22048,7 @@ export interface IndicesFailureStoreLifecycle {
   /** If defined, every document added to this data stream will be stored at least for this time frame.
     * Any time after this duration the document could be deleted.
     * When empty, every document in this data stream will be stored indefinitely. */
-  data_retention?: Duration
+  data_retention?: DurationString
   /** If defined, it turns data stream lifecycle on/off (`true`/`false`) for this data stream. A data stream lifecycle
     * that's disabled (enabled: `false`) will have no effect on the data stream. */
   enabled?: boolean
@@ -22041,7 +22058,7 @@ export interface IndicesFailureStoreLifecycleTemplate {
   /** If defined, every document added to this data stream will be stored at least for this time frame.
     * Any time after this duration the document could be deleted.
     * When empty, every document in this data stream will be stored indefinitely. */
-  data_retention?: Duration | null
+  data_retention?: DurationString | null
   /** If defined, it turns data stream lifecycle on/off (`true`/`false`) for this data stream. A data stream lifecycle
     * that's disabled (enabled: `false`) will have no effect on the data stream. */
   enabled?: boolean
@@ -22184,10 +22201,10 @@ export type IndicesIndexSettings = IndicesIndexSettingsKeys
 
 export interface IndicesIndexSettingsAnalysis {
   analyzer?: Record<string, AnalysisAnalyzer>
-  char_filter?: Record<string, AnalysisCharFilter>
-  filter?: Record<string, AnalysisTokenFilter>
+  char_filter?: Record<string, AnalysisCharFilterDefinition>
+  filter?: Record<string, AnalysisTokenFilterDefinition>
   normalizer?: Record<string, AnalysisNormalizer>
-  tokenizer?: Record<string, AnalysisTokenizer>
+  tokenizer?: Record<string, AnalysisTokenizerDefinition>
 }
 
 export interface IndicesIndexSettingsLifecycle {
@@ -23647,8 +23664,8 @@ export interface IndicesGetDataLifecycleResponse {
 }
 
 export interface IndicesGetDataLifecycleGlobalRetention {
-  max_retention?: Duration
-  default_retention?: Duration
+  max_retention?: DurationString
+  default_retention?: DurationString
 }
 
 export interface IndicesGetDataLifecycleStatsDataStreamStats {
@@ -24167,7 +24184,7 @@ export interface IndicesPutDataLifecycleRequest extends RequestBase {
   /** If defined, every document added to this data stream will be stored at least for this time frame.
     * Any time after this duration the document could be deleted.
     * When empty, every document in this data stream will be stored indefinitely. */
-  data_retention?: Duration
+  data_retention?: DurationString
   /** The downsampling configuration to execute for the managed backing index after rollover. */
   downsampling?: IndicesDownsamplingRound[]
   /** The method used to downsample the data. There are two options `aggregate` and `last_value`. It requires
@@ -37405,7 +37422,10 @@ export interface PrometheusQueryResult {
 }
 
 export interface PrometheusLabelValuesRequest extends RequestBase {
-  /** The name of the label. */
+  /** The name of the label.
+    *
+    * On Serverless and on Elasticsearch 9.7.0 and later, a one-day read limit applies when this path part is `__name__`.
+    * Values of any other label use the requested range. */
   name: string
   /** An index expression that restricts which indices are considered, for example `metrics-generic.prometheus-*`.
     * If you omit it, the default expression `metrics-*` is used.
@@ -37415,10 +37435,30 @@ export interface PrometheusLabelValuesRequest extends RequestBase {
   /** Repeated series selectors, for example `up{job="prometheus"}`. If you omit all of them, every series in the time range is considered. */
   'match[]'?: string[]
   /** The start of the time range, as an RFC 3339 timestamp or Unix time in seconds.
-    * Defaults to 24 hours before `end`. */
+    * Defaults to 24 hours before `end`.
+    *
+    * On Serverless and on Elasticsearch 9.7.0 and later, when `name` is `__name__`, this value is the lower bound of the range.
+    * If it is at most one day before `end`, the endpoint reads from this value.
+    * If it is earlier than that, the endpoint instead reads from one day before `end`, and the response includes a warning.
+    * The default of 24 hours before `end` is within that limit, so it is read in full.
+    * Values of any other label use the requested range.
+    *
+    * On Elasticsearch 9.7.0 and later, `esql.query.metrics_info_max_time_range` changes how far before `end` this value is honored.
+    * To remove the limit, use a setting value of `-1`.
+    * `esql.query.metrics_info_max_time_range` is not available on Serverless. */
   start?: string
   /** The end of the time range, as an RFC 3339 timestamp or Unix time in seconds.
-    * Defaults to the current time. */
+    * Defaults to the current time.
+    *
+    * On Serverless and on Elasticsearch 9.7.0 and later, when `name` is `__name__`, this value is the upper bound of the range.
+    * The one-day limit is counted back from this value: the endpoint reads the most recent day that ends at `end`, or from `start` if `start` is later than one day before `end`.
+    * The limit does not move `end`.
+    * If this value is in the future, the limit is counted back from the current time instead.
+    * Values of any other label use the requested range.
+    *
+    * On Elasticsearch 9.7.0 and later, `esql.query.metrics_info_max_time_range` changes how far back from this value is read.
+    * To remove the limit, use a setting value of `-1`.
+    * `esql.query.metrics_info_max_time_range` is not available on Serverless. */
   end?: string
   /** The maximum number of label values to return.
     * `0` means no limit from the request.
@@ -37435,7 +37475,10 @@ export interface PrometheusLabelValuesResponse {
   status: string
   /** The sorted label values. */
   data: string[]
-  /** Warnings, such as a notice that the results were truncated because of `limit`. */
+  /** Warnings, such as a notice that the results were truncated because of `limit`.
+    *
+    * On Serverless and on Elasticsearch 9.7.0 and later, when `name` is `__name__` and the range is wider than the time-range limit, the response also adds `label values are limited to the most recent [1d] of the time range`.
+    * The bracketed value is the limit in effect, `[1d]` by default. */
   warnings?: string[]
 }
 
@@ -37448,10 +37491,28 @@ export interface PrometheusLabelsRequest extends RequestBase {
   /** Repeated series selectors, for example `up{job="prometheus"}`. If you omit all of them, every series in the time range is considered. */
   'match[]'?: string[]
   /** The start of the time range, as an RFC 3339 timestamp or Unix time in seconds.
-    * Defaults to 24 hours before `end`. */
+    * Defaults to 24 hours before `end`.
+    *
+    * On Serverless and on Elasticsearch 9.7.0 and later, this value is the lower bound of the range.
+    * If it is at most one day before `end`, the endpoint reads from this value.
+    * If it is earlier than that, the endpoint instead reads from one day before `end`, and the response includes a warning.
+    * The default of 24 hours before `end` is within that limit, so it is read in full.
+    *
+    * On Elasticsearch 9.7.0 and later, `esql.query.metrics_info_max_time_range` changes how far before `end` this value is honored.
+    * To remove the limit, use a setting value of `-1`.
+    * `esql.query.metrics_info_max_time_range` is not available on Serverless. */
   start?: string
   /** The end of the time range, as an RFC 3339 timestamp or Unix time in seconds.
-    * Defaults to the current time. */
+    * Defaults to the current time.
+    *
+    * On Serverless and on Elasticsearch 9.7.0 and later, this value is the upper bound of the range.
+    * The one-day limit is counted back from this value: the endpoint reads the most recent day that ends at `end`, or from `start` if `start` is later than one day before `end`.
+    * The limit does not move `end`.
+    * If this value is in the future, the limit is counted back from the current time instead.
+    *
+    * On Elasticsearch 9.7.0 and later, `esql.query.metrics_info_max_time_range` changes how far back from this value is read.
+    * To remove the limit, use a setting value of `-1`.
+    * `esql.query.metrics_info_max_time_range` is not available on Serverless. */
   end?: string
   /** The maximum number of label names to return.
     * `0` means no limit from the request.
@@ -37468,7 +37529,10 @@ export interface PrometheusLabelsResponse {
   status: string
   /** The sorted label names. */
   data: string[]
-  /** Warnings, such as a notice that the results were truncated because of `limit`. */
+  /** Warnings, such as a notice that the results were truncated because of `limit`.
+    *
+    * On Serverless and on Elasticsearch 9.7.0 and later, a range wider than the time-range limit also adds `label names are limited to the most recent [1d] of the time range`.
+    * The bracketed value is the limit in effect, `[1d]` by default. */
   warnings?: string[]
 }
 
@@ -37508,7 +37572,9 @@ export interface PrometheusMetadataResponse {
   status: string
   /** The metadata entries, keyed by metric name. */
   data: Record<string, PrometheusMetadataMetricMetadata[]>
-  /** Warnings, such as a notice that the results were truncated because of `limit`. */
+  /** Warnings, such as a notice that the results were truncated because of `limit`.
+    * On Elasticsearch 9.7.0 and later, `esql.query.metrics_info_max_time_range` set below 24 hours also adds `metric metadata is limited to the most recent [1d] of the time range`.
+    * The bracketed value is the limit in effect. */
   warnings?: string[]
 }
 
@@ -37663,10 +37729,28 @@ export interface PrometheusSeriesRequest extends RequestBase {
   /** Repeated series selectors, for example `up{job="prometheus"}`. At least one is required. */
   'match[]': string[]
   /** The start of the time range, as an RFC 3339 timestamp or Unix time in seconds.
-    * Defaults to 24 hours before `end`. */
+    * Defaults to 24 hours before `end`.
+    *
+    * On Serverless and on Elasticsearch 9.7.0 and later, this value is the lower bound of the range.
+    * If it is at most one day before `end`, the endpoint reads from this value.
+    * If it is earlier than that, the endpoint instead reads from one day before `end`, and the response includes a warning.
+    * The default of 24 hours before `end` is within that limit, so it is read in full.
+    *
+    * On Elasticsearch 9.7.0 and later, `esql.query.metrics_info_max_time_range` changes how far before `end` this value is honored.
+    * To remove the limit, use a setting value of `-1`.
+    * `esql.query.metrics_info_max_time_range` is not available on Serverless. */
   start?: string
   /** The end of the time range, as an RFC 3339 timestamp or Unix time in seconds.
-    * Defaults to the current time. */
+    * Defaults to the current time.
+    *
+    * On Serverless and on Elasticsearch 9.7.0 and later, this value is the upper bound of the range.
+    * The one-day limit is counted back from this value: the endpoint reads the most recent day that ends at `end`, or from `start` if `start` is later than one day before `end`.
+    * The limit does not move `end`.
+    * If this value is in the future, the limit is counted back from the current time instead.
+    *
+    * On Elasticsearch 9.7.0 and later, `esql.query.metrics_info_max_time_range` changes how far back from this value is read.
+    * To remove the limit, use a setting value of `-1`.
+    * `esql.query.metrics_info_max_time_range` is not available on Serverless. */
   end?: string
   /** The maximum number of series to return.
     * `0` means no limit from the request.
@@ -37683,7 +37767,10 @@ export interface PrometheusSeriesResponse {
   status: string
   /** The label sets of the matching series. */
   data: Array<Record<string, string>>
-  /** Warnings, such as a notice that the results were truncated because of `limit`. */
+  /** Warnings, such as a notice that the results were truncated because of `limit`.
+    *
+    * On Serverless and on Elasticsearch 9.7.0 and later, a range wider than the time-range limit also adds `series are limited to the most recent [1d] of the time range`.
+    * The bracketed value is the limit in effect, `[1d]` by default. */
   warnings?: string[]
 }
 
@@ -37728,6 +37815,10 @@ export interface QueryRulesQueryRule {
   /** The actions to take when the rule is matched.
     * The format of this action depends on the rule type. */
   actions: QueryRulesQueryRuleActions
+  /** The priority of the rule.
+    * Rules with a priority are applied first, in ascending order of priority.
+    * Rules without a priority are applied next, in the order they appear in the ruleset.
+    * The value must be between 0 and 1000000. */
   priority?: integer
 }
 
@@ -37870,6 +37961,11 @@ export interface QueryRulesPutRuleRequest extends RequestBase {
   /** The actions to take when the rule is matched.
     * The format of this action depends on the rule type. */
   actions: QueryRulesQueryRuleActions
+  /** The priority of the rule.
+    * Rules with a priority are applied first, in ascending order of priority.
+    * Rules without a priority are applied next, in the order they appear in the ruleset.
+    * The value must be between 0 and 1000000.
+    * If the rule has no priority, updating it with this API moves it to the end of the ruleset. */
   priority?: integer
   /** All values in `body` will be added to the request body. */
   body?: string | { [key: string]: any } & { ruleset_id?: never, rule_id?: never, type?: never, criteria?: never, actions?: never, priority?: never }
@@ -40023,9 +40119,9 @@ export interface SecurityGrantApiKeyGrantApiKey {
   /** Expiration time for the API key. By default, API keys never expire. */
   expiration?: DurationLarge
   /** The role descriptors for this API key.
-    * When it is not specified or is an empty array, the API key has a point in time snapshot of permissions of the specified user or access token.
+    * When it is not specified or is an empty object, the API key has a point in time snapshot of permissions of the specified user or access token.
     * If you supply role descriptors, the resultant permissions are an intersection of API keys permissions and the permissions of the user or access token. */
-  role_descriptors?: Record<string, SecurityRoleDescriptor> | Array<Record<string, SecurityRoleDescriptor>>
+  role_descriptors?: Record<string, SecurityRoleDescriptor>
   /** Arbitrary metadata that you want to associate with the API key.
     * It supports nested data structure.
     * Within the `metadata` object, keys beginning with `_` are reserved for system usage. */
