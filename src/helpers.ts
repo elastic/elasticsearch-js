@@ -126,7 +126,7 @@ interface ZippedResult<TDocument = unknown> {
   document?: () => TDocument
 }
 
-export interface BulkHelperOptions<TDocument = unknown> extends T.BulkRequest {
+export interface BulkHelperOptions<TDocument = unknown> extends Omit<T.BulkRequest, 'operations'> {
   datasource: TDocument[] | Buffer | Readable | AsyncIterator<TDocument>
   onDocument: (doc: TDocument) => Action
   flushBytes?: number

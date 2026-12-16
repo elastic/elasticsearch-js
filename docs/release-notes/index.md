@@ -20,6 +20,12 @@ To check for security updates, go to [Security announcements for the Elastic sta
 % ### Fixes [elasticsearch-javascript-client-next-fixes]
 % \*
 
+## 9.6.1 [elasticsearch-javascript-client-9.6.1]
+
+### Fixes [elasticsearch-javascript-client-9.6.1-fixes]
+
+- **Bulk helper options no longer require `operations`:** `BulkHelperOptions` now omits `operations` from `BulkRequest`, since `helpers.bulk()` builds each batch from `datasource`. Previously, calling `client.helpers.bulk()` without `operations` failed TypeScript compilation ([#3528](https://github.com/elastic/elasticsearch-js/issues/3528)).
+
 ## 9.6.0 [elasticsearch-javascript-client-9.6.0]
 
 ### Features and enhancements [elasticsearch-javascript-client-9.6.0-features-enhancements]
