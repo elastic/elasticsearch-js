@@ -20,6 +20,12 @@ To check for security updates, go to [Security announcements for the Elastic sta
 % ### Fixes [elasticsearch-javascript-client-next-fixes]
 % \*
 
+## 9.6.2 [elasticsearch-javascript-client-9.6.2]
+
+### Fixes [elasticsearch-javascript-client-9.6.2-fixes]
+
+- **`body` type-checks on value-body APIs:** Named body fields such as `BulkRequest.operations`, `IndexRequest.document`, and `MsearchRequest.searches` are optional again, so `client.bulk({ body })` compiles. The runtime already accepted `body` ([#3533](https://github.com/elastic/elasticsearch-js/issues/3533)).
+
 ## 9.6.1 [elasticsearch-javascript-client-9.6.1]
 
 ### Fixes [elasticsearch-javascript-client-9.6.1-fixes]

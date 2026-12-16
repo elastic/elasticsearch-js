@@ -6,7 +6,7 @@
 import { Readable } from 'node:stream'
 import { test } from 'tap'
 import { connection } from '../utils'
-import { Client } from '../..'
+import { Client, errors } from '../..'
 import { Transport } from '@elastic/transport'
 import * as T from '../../lib/api/types'
 
@@ -280,25 +280,56 @@ test('bulk operations validation', t => {
   })
 
   t.test('passes with a non-empty NDJSON string', async t => {
-    // @ts-expect-error - string is a valid bulk body but not yet reflected in types
     const result = await client.bulk({
+      // @ts-expect-error string is a valid bulk body, operations is typed as an array
       operations: '{"index":{"_index":"test"}}\n{"foo":"bar"}\n'
     })
     t.equal(result.errors, false)
   })
 
   t.test('passes with a non-empty Buffer', async t => {
-    // @ts-expect-error - Buffer is a valid bulk body but not yet reflected in types
     const result = await client.bulk({
+      // @ts-expect-error Buffer is a valid bulk body, operations is typed as an array
       operations: Buffer.from('{"index":{"_index":"test"}}\n{"foo":"bar"}\n')
     })
     t.equal(result.errors, false)
   })
 
+  t.test('accepts body in place of operations', async t => {
+    const seen: string[] = []
+    const Connection = connection.buildMockConnection({
+      onRequest (opts) {
+        seen.push(String(opts.body))
+        return { statusCode: 200, body: { took: 1, errors: false, items: [] } }
+      }
+    })
+    const client = new Client({ node: 'http://localhost:9200', Connection })
+    const ndjson = '{"index":{}}\n{"foo":"bar"}\n'
+    const fromArray = await client.bulk({
+      body: [{ index: {} }, { foo: 'bar' }]
+    })
+    const fromString = await client.bulk({ body: ndjson })
+    t.equal(fromArray.errors, false)
+    t.equal(fromString.errors, false)
+    t.equal(seen[0], ndjson)
+    t.equal(seen[1], ndjson)
+  })
+
+  t.test('rejects a bulk call with no operations and no body', async t => {
+    const Connection = connection.buildMockConnection({
+      onRequest () {
+        t.fail('request should not be sent')
+        return { statusCode: 200, body: { took: 1, errors: false, items: [] } }
+      }
+    })
+    const client = new Client({ node: 'http://localhost:9200', Connection })
+    await t.rejects(client.bulk({}), errors.ConfigurationError)
+  })
+
   t.test('passes with a Readable stream', async t => {
     const stream = Readable.from(['{"index":{"_index":"test"}}\n{"foo":"bar"}\n'])
-    // @ts-expect-error - Readable is a valid bulk body but not yet reflected in types
     const result = await client.bulk({
+      // @ts-expect-error Readable is a valid bulk body, operations is typed as an array
       operations: stream
     })
     t.equal(result.errors, false)

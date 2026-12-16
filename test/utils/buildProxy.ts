@@ -3,8 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-// @ts-ignore
-import proxy from 'proxy'
+import { createProxy as proxy, type ProxyServer } from 'proxy'
 import { readFileSync } from 'fs'
 import { join } from 'path'
 import * as http from 'http'
@@ -13,11 +12,6 @@ import * as https from 'https'
 export const ssl = {
   key: readFileSync(join(__dirname, '..', 'fixtures', 'https.key')),
   cert: readFileSync(join(__dirname, '..', 'fixtures', 'https.cert'))
-}
-
-type AuthenticateFn = (err: Error | null, valid: boolean) => void
-interface ProxyServer extends http.Server {
-  authenticate?(req: http.IncomingMessage, fn: AuthenticateFn): void
 }
 
 export function createProxy (): Promise<ProxyServer> {
