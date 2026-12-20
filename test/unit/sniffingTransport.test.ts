@@ -20,10 +20,10 @@ test('SniffingTransport', t => {
     transport.diagnostic.once('sniff', (err, result) => {
       t.equal(err, null)
       t.ok(result != null)
-      t.ok(result?.meta.sniff.hosts.length > 0)
+      t.ok((result?.meta.sniff?.hosts?.length ?? 0) > 0)
     })
 
-    transport.sniff({ reason: 'test' })
+    transport.sniff({ reason: 'test', context: null })
   })
 
   t.test('sniff - already sniffing, exits early', t => {
@@ -37,7 +37,7 @@ test('SniffingTransport', t => {
 
     let sniffEventFired = false
     transport.diagnostic.once('sniff', () => { sniffEventFired = true })
-    transport.sniff({ reason: 'test' })
+    transport.sniff({ reason: 'test', context: null })
 
     t.equal(sniffEventFired, false, 'sniff diagnostic should not fire when already sniffing')
     t.equal(transport.isSniffing, true)
@@ -57,7 +57,7 @@ test('SniffingTransport', t => {
       t.ok(err != null)
     })
 
-    transport.sniff({ reason: 'test' })
+    transport.sniff({ reason: 'test', context: null })
   })
 
   t.end()
