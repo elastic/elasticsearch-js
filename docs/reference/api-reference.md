@@ -5924,6 +5924,11 @@ At that point, Elasticsearch will try to allocate any replicas and may decide to
 
 Because the clone operation creates a new index to clone the shards to, the wait for active shards setting on index creation applies to the clone index action as well.
 
+**Security requirements for aliases**
+
+If the request body defines `aliases`, you need the `manage` index privilege on each of those aliases and on the target index.
+Your permissions on each alias must be a subset of your permissions on the target index.
+
 [Endpoint documentation](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-indices-clone)
 
 ```ts
@@ -7898,6 +7903,13 @@ If you roll over an index alias that points to only one index, the API creates a
 
 NOTE: A rollover creates a new index and is subject to the `wait_for_active_shards` setting.
 
+**Security requirements for the new index and its aliases**
+
+If the request specifies the name of the new index, you also need the `create_index` index privilege on that name.
+If the request body defines `aliases`, you need the `manage` index privilege on each of those aliases, on the rollover target, and on the name of the new index when the request specifies one.
+Your permissions on each alias must be a subset of your permissions on the rollover target.
+If the request body defines `aliases`, the request is rejected if the rollover target is restricted by document level security or field level security.
+
 **Increment index names for an alias**
 
 When you roll over an index alias, you can specify a name for the new index.
@@ -8052,6 +8064,11 @@ IMPORTANT: Indices can only be shrunk if they satisfy the following requirements
 * The index must not contain more than 2,147,483,519 documents in total across all shards that will be shrunk into a single shard on the target index as this is the maximum number of docs that can fit into a single shard.
 * The node handling the shrink process must have sufficient free disk space to accommodate a second copy of the existing index.
 
+**Security requirements for aliases**
+
+If the request body defines `aliases`, you need the `manage` index privilege on each of those aliases and on the target index.
+Your permissions on each alias must be a subset of your permissions on the target index.
+
 [Endpoint documentation](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-indices-shrink)
 
 ```ts
@@ -8176,6 +8193,11 @@ IMPORTANT: Indices can only be split if they satisfy the following requirements:
 * The number of primary shards in the target index must be a divisor of the source index's `index.number_of_routing_shards`.
 * The node handling the split process must have sufficient free disk space to accommodate a second copy of the existing index.
 
+**Security requirements for aliases**
+
+If the request body defines `aliases`, you need the `manage` index privilege on each of those aliases and on the target index.
+Your permissions on each alias must be a subset of your permissions on the target index.
+
 [Endpoint documentation](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-indices-split)
 
 ```ts
@@ -8280,7 +8302,7 @@ client.indices.validateQuery({ ... })
 - **`index` (Optional, string \| string[])**: List of data streams, indices, and aliases to search.
 Supports wildcards (`*`).
 To search all data streams or indices, omit this parameter or use `*` or `_all`.
-- **`query` (Optional, { bitmap_terms, bool, boosting, common, combined_fields, constant_score, dense_vector, dis_max, distance_feature, exists, function_score, fuzzy, geo_bounding_box, geo_distance, geo_grid, geo_polygon, geo_shape, has_child, has_parent, ids, intervals, knn, kql, match, match_all, match_bool_prefix, match_none, match_phrase, match_phrase_prefix, more_like_this, multi_match, nested, parent_id, percolate, pinned, prefix, query_string, range, rank_feature, regexp, rule, script, script_score, semantic, shape, simple_query_string, span_containing, span_field_masking, span_first, span_multi, span_near, span_not, span_or, span_term, span_within, sparse_vector, term, terms, terms_set, text_expansion, weighted_tokens, wildcard, wrapper, type })**: Query in the Lucene query string syntax.
+- **`query` (Optional, { bitmap_terms, bool, boosting, common, combined_fields, constant_score, dense_vector, dis_max, distance_feature, exists, function_score, fuzzy, geo_bounding_box, geo_distance, geo_grid, geo_polygon, geo_shape, has_child, has_parent, ids, intervals, knn, kql, match, match_all, match_bool_prefix, match_none, match_phrase, match_phrase_prefix, more_like_this, multi_match, nested, parent_id, percolate, pinned, prefix, query_string, range, rank_feature, regexp, rule, script, script_score, semantic, shape, simple_query_string, span_containing, span_field_masking, span_first, span_multi, span_near, span_not, span_or, span_term, span_within, sparse_vector, term, terms, terms_set, text_expansion, weighted_tokens, wildcard, wrapper, type })**: The query to validate, written in Query DSL.
 - **`allow_no_indices` (Optional, boolean)**: A setting that does two separate checks on the index expression.
 If `false`, the request returns an error (1) if any wildcard expression
 (including `_all` and `*`) resolves to zero matching indices or (2) if the
@@ -11609,6 +11631,8 @@ Reset an anomaly detection job.
 
 All model state and results are deleted. The job is ready to start over as if
 it had just been created.
+The job must be closed. If it is open, the request returns a `409` conflict
+error. To close it, use the close anomaly detection jobs API.
 It is not currently possible to reset multiple jobs using wildcards or a
 comma separated list.
 
@@ -12637,10 +12661,17 @@ client.queryRules.putRule({ ruleset_id, rule_id, type, criteria, actions })
 If multiple criteria are specified for a rule, all criteria must be met for the rule to be applied.
 - **`actions` ({ ids, docs })**: The actions to take when the rule is matched.
 The format of this action depends on the rule type.
-- **`priority` (Optional, number)**
+- **`priority` (Optional, number)**: The priority of the rule.
+Rules with a priority are applied first, in ascending order of priority.
+Rules without a priority are applied next, in the order they appear in the ruleset.
+The value must be between 0 and 1000000.
+If the rule has no priority, updating it with this API moves it to the end of the ruleset.
 
 ## client.queryRules.putRuleset [_query_rules.put_ruleset]
 Create or update a query ruleset.
+
+If the ruleset already exists, this request replaces the whole ruleset and deletes any rules that are not in the request body.
+To add or update one rule without changing the others, use the create or update query rule API.
 
 There is a limit of 100 rules per ruleset.
 This limit can be increased by using the `xpack.applications.rules.max_rules_per_ruleset` cluster setting.
