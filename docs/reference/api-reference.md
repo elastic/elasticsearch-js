@@ -4887,7 +4887,7 @@ Examples:
  _alias:_origin
  _alias:*pr*
 Supported in serverless only.
-- **`settings` (Optional, { time_zone, approximation, column_metadata, project_routing, unmapped_fields, wildcards_match_views, wildcards_match_datasets, exemplars })**: Per-query settings, the request-body equivalent of the in-query `SET` command.
+- **`settings` (Optional, { time_zone, approximation, column_metadata, project_routing, unmapped_fields, wildcards_match_views, wildcards_match_datasets, exemplars, param_any_value })**: Per-query settings, the request-body equivalent of the in-query `SET` command.
 For example, `time_zone` can be supplied here instead of as a top-level field.
 - **`allow_partial_results` (Optional, boolean)**: If `true`, partial results will be returned if there are shard failures, but the query can continue to execute on other clusters and shards.
 If `false`, the query will fail if there are any failures.
@@ -5235,7 +5235,7 @@ Examples:
  _alias:_origin
  _alias:*pr*
 Supported in serverless only.
-- **`settings` (Optional, { time_zone, approximation, column_metadata, project_routing, unmapped_fields, wildcards_match_views, wildcards_match_datasets, exemplars })**: Per-query settings, the request-body equivalent of the in-query `SET` command.
+- **`settings` (Optional, { time_zone, approximation, column_metadata, project_routing, unmapped_fields, wildcards_match_views, wildcards_match_datasets, exemplars, param_any_value })**: Per-query settings, the request-body equivalent of the in-query `SET` command.
 For example, `time_zone` can be supplied here instead of as a top-level field.
 - **`format` (Optional, Enum("csv" \| "json" \| "tsv" \| "txt" \| "yaml" \| "cbor" \| "smile" \| "arrow"))**: A short version of the Accept header, e.g. json, yaml.
 
@@ -8302,7 +8302,7 @@ client.indices.validateQuery({ ... })
 - **`index` (Optional, string \| string[])**: List of data streams, indices, and aliases to search.
 Supports wildcards (`*`).
 To search all data streams or indices, omit this parameter or use `*` or `_all`.
-- **`query` (Optional, { bitmap_terms, bool, boosting, common, combined_fields, constant_score, dense_vector, dis_max, distance_feature, exists, function_score, fuzzy, geo_bounding_box, geo_distance, geo_grid, geo_polygon, geo_shape, has_child, has_parent, ids, intervals, knn, kql, match, match_all, match_bool_prefix, match_none, match_phrase, match_phrase_prefix, more_like_this, multi_match, nested, parent_id, percolate, pinned, prefix, query_string, range, rank_feature, regexp, rule, script, script_score, semantic, shape, simple_query_string, span_containing, span_field_masking, span_first, span_multi, span_near, span_not, span_or, span_term, span_within, sparse_vector, term, terms, terms_set, text_expansion, weighted_tokens, wildcard, wrapper, type })**: Query in the Lucene query string syntax.
+- **`query` (Optional, { bitmap_terms, bool, boosting, common, combined_fields, constant_score, dense_vector, dis_max, distance_feature, exists, function_score, fuzzy, geo_bounding_box, geo_distance, geo_grid, geo_polygon, geo_shape, has_child, has_parent, ids, intervals, knn, kql, match, match_all, match_bool_prefix, match_none, match_phrase, match_phrase_prefix, more_like_this, multi_match, nested, parent_id, percolate, pinned, prefix, query_string, range, rank_feature, regexp, rule, script, script_score, semantic, shape, simple_query_string, span_containing, span_field_masking, span_first, span_multi, span_near, span_not, span_or, span_term, span_within, sparse_vector, term, terms, terms_set, text_expansion, weighted_tokens, wildcard, wrapper, type })**: The query to validate, written in Query DSL.
 - **`allow_no_indices` (Optional, boolean)**: A setting that does two separate checks on the index expression.
 If `false`, the request returns an error (1) if any wildcard expression
 (including `_all` and `*`) resolves to zero matching indices or (2) if the
@@ -11658,6 +11658,8 @@ Reset an anomaly detection job.
 
 All model state and results are deleted. The job is ready to start over as if
 it had just been created.
+The job must be closed. If it is open, the request returns a `409` conflict
+error. To close it, use the close anomaly detection jobs API.
 It is not currently possible to reset multiple jobs using wildcards or a
 comma separated list.
 
