@@ -4698,7 +4698,7 @@ export interface AcknowledgedResponseBase {
 
 export type AggregateName = string
 
-export type BulkByPaginatedSearchFailure = BulkIndexByScrollFailure | ShardFailure
+export type BulkByPaginatedSearchFailure = BulkIndexByScrollFailure | PaginatedSearchFailure
 
 export interface BulkIndexByScrollFailure {
   cause: ErrorCause
@@ -5327,6 +5327,15 @@ export type NodeStatsLevel = 'node' | 'indices' | 'shards'
 export type Normalization = 'no' | 'h1' | 'h2' | 'h3' | 'z'
 
 export type OpType = 'index' | 'create'
+
+export interface PaginatedSearchFailure {
+  index?: IndexName
+  node?: NodeId
+  reason: ErrorCause
+  shard?: integer
+  /** The HTTP status code of the failure. */
+  status: integer
+}
 
 export type Password = string
 
@@ -9716,9 +9725,14 @@ export interface MappingDenseVectorProperty extends MappingPropertyBase {
     * be derived from the similarity, in a way that ensures scores are positive and that a larger score corresponds
     * to a higher ranking.
     *
-    * Defaults to `l2_norm` when `element_type` is `bit` otherwise defaults to `cosine`.
+    * Defaults to:
     *
-    * `bit` vectors only support `l2_norm` as their similarity metric.
+    * - `l2_norm` when `element_type` is `bit`.
+    * - `dot_product` when `element_type` is `byte` and the index type is `bbq_disk`.
+    * - `cosine` otherwise.
+    *
+    * `bit` vectors only support `l2_norm` as their similarity metric. `byte` vectors with the `bbq_disk` index type
+    * do not support `cosine`.
     *
     * This parameter can only be specified when `index` is `true`. */
   similarity?: MappingDenseVectorSimilarity
@@ -12108,7 +12122,7 @@ export type CatCatAllocationColumn = 'shards' | 's' | 'shards.undesired' | 'writ
 
 export type CatCatAllocationColumns = CatCatAllocationColumn | CatCatAllocationColumn[]
 
-export type CatCatAnomalyDetectorColumn = 'assignment_explanation' | 'ae' | 'buckets.count' | 'bc' | 'bucketsCount' | 'buckets.time.exp_avg' | 'btea' | 'bucketsTimeExpAvg' | 'buckets.time.exp_avg_hour' | 'bteah' | 'bucketsTimeExpAvgHour' | 'buckets.time.max' | 'btmax' | 'bucketsTimeMax' | 'buckets.time.min' | 'btmin' | 'bucketsTimeMin' | 'buckets.time.total' | 'btt' | 'bucketsTimeTotal' | 'data.buckets' | 'db' | 'dataBuckets' | 'data.earliest_record' | 'der' | 'dataEarliestRecord' | 'data.empty_buckets' | 'deb' | 'dataEmptyBuckets' | 'data.input_bytes' | 'dib' | 'dataInputBytes' | 'data.input_fields' | 'dif' | 'dataInputFields' | 'data.input_records' | 'dir' | 'dataInputRecords' | 'data.invalid_dates' | 'did' | 'dataInvalidDates' | 'data.last' | 'dl' | 'dataLast' | 'data.last_empty_bucket' | 'dleb' | 'dataLastEmptyBucket' | 'data.last_sparse_bucket' | 'dlsb' | 'dataLastSparseBucket' | 'data.latest_record' | 'dlr' | 'dataLatestRecord' | 'data.missing_fields' | 'dmf' | 'dataMissingFields' | 'data.out_of_order_timestamps' | 'doot' | 'dataOutOfOrderTimestamps' | 'data.processed_fields' | 'dpf' | 'dataProcessedFields' | 'data.processed_records' | 'dpr' | 'dataProcessedRecords' | 'data.sparse_buckets' | 'dsb' | 'dataSparseBuckets' | 'forecasts.memory.avg' | 'fmavg' | 'forecastsMemoryAvg' | 'forecasts.memory.max' | 'fmmax' | 'forecastsMemoryMax' | 'forecasts.memory.min' | 'fmmin' | 'forecastsMemoryMin' | 'forecasts.memory.total' | 'fmt' | 'forecastsMemoryTotal' | 'forecasts.records.avg' | 'fravg' | 'forecastsRecordsAvg' | 'forecasts.records.max' | 'frmax' | 'forecastsRecordsMax' | 'forecasts.records.min' | 'frmin' | 'forecastsRecordsMin' | 'forecasts.records.total' | 'frt' | 'forecastsRecordsTotal' | 'forecasts.time.avg' | 'ftavg' | 'forecastsTimeAvg' | 'forecasts.time.max' | 'ftmax' | 'forecastsTimeMax' | 'forecasts.time.min' | 'ftmin' | 'forecastsTimeMin' | 'forecasts.time.total' | 'ftt' | 'forecastsTimeTotal' | 'forecasts.total' | 'ft' | 'forecastsTotal' | 'id' | 'model.bucket_allocation_failures' | 'mbaf' | 'modelBucketAllocationFailures' | 'model.by_fields' | 'mbf' | 'modelByFields' | 'model.bytes' | 'mb' | 'modelBytes' | 'model.bytes_exceeded' | 'mbe' | 'modelBytesExceeded' | 'model.categorization_status' | 'mcs' | 'modelCategorizationStatus' | 'model.categorized_doc_count' | 'mcdc' | 'modelCategorizedDocCount' | 'model.dead_category_count' | 'mdcc' | 'modelDeadCategoryCount' | 'model.failed_category_count' | 'mfcc' | 'modelFailedCategoryCount' | 'model.frequent_category_count' | 'mfcc' | 'modelFrequentCategoryCount' | 'model.log_time' | 'mlt' | 'modelLogTime' | 'model.memory_limit' | 'mml' | 'modelMemoryLimit' | 'model.memory_status' | 'mms' | 'modelMemoryStatus' | 'model.over_fields' | 'mof' | 'modelOverFields' | 'model.partition_fields' | 'mpf' | 'modelPartitionFields' | 'model.rare_category_count' | 'mrcc' | 'modelRareCategoryCount' | 'model.timestamp' | 'mt' | 'modelTimestamp' | 'model.total_category_count' | 'mtcc' | 'modelTotalCategoryCount' | 'node.address' | 'na' | 'nodeAddress' | 'node.ephemeral_id' | 'ne' | 'nodeEphemeralId' | 'node.id' | 'ni' | 'nodeId' | 'node.name' | 'nn' | 'nodeName' | 'opened_time' | 'ot' | 'state' | 's'
+export type CatCatAnomalyDetectorColumn = 'assignment_explanation' | 'ae' | 'buckets.count' | 'bc' | 'bucketsCount' | 'buckets.time.exp_avg' | 'btea' | 'bucketsTimeExpAvg' | 'buckets.time.exp_avg_hour' | 'bteah' | 'bucketsTimeExpAvgHour' | 'buckets.time.max' | 'btmax' | 'bucketsTimeMax' | 'buckets.time.min' | 'btmin' | 'bucketsTimeMin' | 'buckets.time.total' | 'btt' | 'bucketsTimeTotal' | 'data.buckets' | 'db' | 'dataBuckets' | 'data.earliest_record' | 'der' | 'dataEarliestRecord' | 'data.empty_buckets' | 'deb' | 'dataEmptyBuckets' | 'data.input_bytes' | 'dib' | 'dataInputBytes' | 'data.input_fields' | 'dif' | 'dataInputFields' | 'data.input_records' | 'dir' | 'dataInputRecords' | 'data.invalid_dates' | 'did' | 'dataInvalidDates' | 'data.last' | 'dl' | 'dataLast' | 'data.last_empty_bucket' | 'dleb' | 'dataLastEmptyBucket' | 'data.last_sparse_bucket' | 'dlsb' | 'dataLastSparseBucket' | 'data.latest_record' | 'dlr' | 'dataLatestRecord' | 'data.missing_fields' | 'dmf' | 'dataMissingFields' | 'data.out_of_order_timestamps' | 'doot' | 'dataOutOfOrderTimestamps' | 'data.processed_fields' | 'dpf' | 'dataProcessedFields' | 'data.processed_records' | 'dpr' | 'dataProcessedRecords' | 'data.sparse_buckets' | 'dsb' | 'dataSparseBuckets' | 'forecasts.memory.avg' | 'fmavg' | 'forecastsMemoryAvg' | 'forecasts.memory.max' | 'fmmax' | 'forecastsMemoryMax' | 'forecasts.memory.min' | 'fmmin' | 'forecastsMemoryMin' | 'forecasts.memory.total' | 'fmt' | 'forecastsMemoryTotal' | 'forecasts.records.avg' | 'fravg' | 'forecastsRecordsAvg' | 'forecasts.records.max' | 'frmax' | 'forecastsRecordsMax' | 'forecasts.records.min' | 'frmin' | 'forecastsRecordsMin' | 'forecasts.records.total' | 'frt' | 'forecastsRecordsTotal' | 'forecasts.time.avg' | 'ftavg' | 'forecastsTimeAvg' | 'forecasts.time.max' | 'ftmax' | 'forecastsTimeMax' | 'forecasts.time.min' | 'ftmin' | 'forecastsTimeMin' | 'forecasts.time.total' | 'ftt' | 'forecastsTimeTotal' | 'forecasts.total' | 'ft' | 'forecastsTotal' | 'id' | 'model.bucket_allocation_failures' | 'mbaf' | 'modelBucketAllocationFailures' | 'model.by_fields' | 'mbf' | 'modelByFields' | 'model.bytes' | 'mb' | 'modelBytes' | 'model.bytes_exceeded' | 'mbe' | 'modelBytesExceeded' | 'model.categorization_status' | 'mcs' | 'modelCategorizationStatus' | 'model.categorized_doc_count' | 'mcdc' | 'modelCategorizedDocCount' | 'model.dead_category_count' | 'mdcc' | 'modelDeadCategoryCount' | 'model.failed_category_count' | 'mfcc' | 'modelFailedCategoryCount' | 'model.frequent_category_count' | 'modelFrequentCategoryCount' | 'model.log_time' | 'mlt' | 'modelLogTime' | 'model.memory_limit' | 'mml' | 'modelMemoryLimit' | 'model.memory_status' | 'mms' | 'modelMemoryStatus' | 'model.over_fields' | 'mof' | 'modelOverFields' | 'model.partition_fields' | 'mpf' | 'modelPartitionFields' | 'model.rare_category_count' | 'mrcc' | 'modelRareCategoryCount' | 'model.timestamp' | 'mt' | 'modelTimestamp' | 'model.total_category_count' | 'mtcc' | 'modelTotalCategoryCount' | 'node.address' | 'na' | 'nodeAddress' | 'node.ephemeral_id' | 'ne' | 'nodeEphemeralId' | 'node.id' | 'ni' | 'nodeId' | 'node.name' | 'nn' | 'nodeName' | 'opened_time' | 'ot' | 'state' | 's'
 
 export type CatCatAnomalyDetectorColumns = CatCatAnomalyDetectorColumn | CatCatAnomalyDetectorColumn[]
 
@@ -15953,7 +15967,7 @@ export interface CatShardsShardsRecord {
   n?: string | null
   /** The sync identifier. */
   sync_id?: string
-  /** The reason for the last change to the state of an unassigned shard.
+  /** The reason the shard became unassigned.
     * It does not explain why the shard is currently unassigned; use the cluster allocation explain API for that information.
     * Returned values include:
     * `ALLOCATION_FAILED`: Unassigned as a result of a failed allocation of the shard.
@@ -15974,7 +15988,7 @@ export interface CatShardsShardsRecord {
     * `REPLICA_ADDED`: Unassigned as a result of explicit addition of a replica.
     * `REROUTE_CANCELLED`: Unassigned as a result of explicit cancel reroute command. */
   'unassigned.reason'?: string
-  /** The reason for the last change to the state of an unassigned shard.
+  /** The reason the shard became unassigned.
     * It does not explain why the shard is currently unassigned; use the cluster allocation explain API for that information.
     * Returned values include:
     * `ALLOCATION_FAILED`: Unassigned as a result of a failed allocation of the shard.
@@ -20085,8 +20099,11 @@ export interface EncryptionResetRequest extends RequestBase {
 export type EncryptionResetResponse = AcknowledgedResponseBase
 
 export interface EnrichPolicy {
+  /** The fields in the source indices that the enrich policy adds to incoming documents. */
   enrich_fields: Fields
+  /** A list of one or more source indices that store enrich data as documents. */
   indices: Indices
+  /** The field in the source indices that is used to match incoming documents. */
   match_field: Field
   query?: QueryDslQueryContainer
   name?: Name
@@ -20563,6 +20580,11 @@ export interface EsqlEsqlQuerySettings {
     * It can be a boolean that toggles exemplars with default settings, or a map that enables them with custom settings.
     * @experimental */
   exemplars?: EsqlEsqlExemplars
+  /** The value of a query parameter that stands for "Any", so that a condition that uses it matches everything.
+    * It must not be empty.
+    *
+    * Refer to the linked documentation for details on where it is applicable. */
+  param_any_value?: string
 }
 
 export interface EsqlEsqlResult {
@@ -25610,8 +25632,6 @@ export interface IndicesUpdateAliasesAddAction {
     * If specified, this overwrites the `routing` value for search operations.
     * Data stream aliases don’t support this parameter. */
   search_routing?: string
-  /** If `true`, the alias must exist to perform the action. */
-  must_exist?: boolean
 }
 
 export interface IndicesUpdateAliasesAliasActionResult {
@@ -25655,7 +25675,7 @@ export interface IndicesUpdateAliasesRemoveAction {
   /** Data streams or indices for the action.
     * Supports wildcards (`*`). */
   indices?: Indices
-  /** If `true`, the alias must exist to perform the action. */
+  /** If `true`, the request fails if the alias doesn't exist on the target, and none of the actions in the request are applied. */
   must_exist?: boolean
 }
 
@@ -25666,8 +25686,6 @@ export interface IndicesUpdateAliasesRemoveIndexAction {
   /** Data streams or indices for the action.
     * Supports wildcards (`*`). */
   indices?: Indices
-  /** If `true`, the alias must exist to perform the action. */
-  must_exist?: boolean
 }
 
 export interface IndicesUpdateAliasesRequest extends RequestBase {
@@ -25742,7 +25760,7 @@ export interface IndicesValidateQueryRequest extends RequestBase {
     * Use the special value `_all` to target all slices without restricting to a routing value.
     * When omitted, all slices are targeted. */
   _slice?: SliceIds
-  /** Query in the Lucene query string syntax. */
+  /** The query to validate, written in Query DSL. */
   query?: QueryDslQueryContainer
   /** All values in `body` will be added to the request body. */
   body?: string | { [key: string]: any } & { index?: never, allow_no_indices?: never, all_shards?: never, analyzer?: never, analyze_wildcard?: never, default_operator?: never, df?: never, expand_wildcards?: never, explain?: never, ignore_unavailable?: never, lenient?: never, rewrite?: never, q?: never, routing?: never, _slice?: never, query?: never }
@@ -31213,6 +31231,8 @@ export interface MlAnomaly {
   is_interim: boolean
   /** Identifier for the anomaly detection job. */
   job_id: string
+  /** An indication of how strongly the anomaly is multi bucket or single bucket. The value is on a scale of -5.0 to +5.0, where -5.0 means the anomaly is purely single bucket and +5.0 means the anomaly is purely multi bucket. It is not the same as `anomaly_score_explanation.multi_bucket_impact`, which is an integer. This field is not present for population analysis results. */
+  multi_bucket_impact?: double
   /** The field used to split the data. In particular, this property is used for analyzing the splits with respect to the history of all splits. It is used for finding unusual values in the population of all splits. */
   over_field_name?: string
   /** The value of `over_field_name`. */
