@@ -5880,6 +5880,11 @@ At that point, Elasticsearch will try to allocate any replicas and may decide to
 
 Because the clone operation creates a new index to clone the shards to, the wait for active shards setting on index creation applies to the clone index action as well.
 
+**Security requirements for aliases**
+
+If the request body defines `aliases`, you need the `manage` index privilege on each of those aliases and on the target index.
+Your permissions on each alias must be a subset of your permissions on the target index.
+
 [Endpoint documentation](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-indices-clone)
 
 ```ts
@@ -7853,6 +7858,13 @@ If you roll over an index alias that points to only one index, the API creates a
 
 NOTE: A rollover creates a new index and is subject to the `wait_for_active_shards` setting.
 
+**Security requirements for the new index and its aliases**
+
+If the request specifies the name of the new index, you also need the `create_index` index privilege on that name.
+If the request body defines `aliases`, you need the `manage` index privilege on each of those aliases, on the rollover target, and on the name of the new index when the request specifies one.
+Your permissions on each alias must be a subset of your permissions on the rollover target.
+If the request body defines `aliases`, the request is rejected if the rollover target is restricted by document level security or field level security.
+
 **Increment index names for an alias**
 
 When you roll over an index alias, you can specify a name for the new index.
@@ -8005,6 +8017,11 @@ IMPORTANT: Indices can only be shrunk if they satisfy the following requirements
 * The index must not contain more than 2,147,483,519 documents in total across all shards that will be shrunk into a single shard on the target index as this is the maximum number of docs that can fit into a single shard.
 * The node handling the shrink process must have sufficient free disk space to accommodate a second copy of the existing index.
 
+**Security requirements for aliases**
+
+If the request body defines `aliases`, you need the `manage` index privilege on each of those aliases and on the target index.
+Your permissions on each alias must be a subset of your permissions on the target index.
+
 [Endpoint documentation](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-indices-shrink)
 
 ```ts
@@ -8128,6 +8145,11 @@ IMPORTANT: Indices can only be split if they satisfy the following requirements:
 * The number of primary shards in the target index must be a multiple of the number of primary shards in the source index.
 * The number of primary shards in the target index must be a divisor of the source index's `index.number_of_routing_shards`.
 * The node handling the split process must have sufficient free disk space to accommodate a second copy of the existing index.
+
+**Security requirements for aliases**
+
+If the request body defines `aliases`, you need the `manage` index privilege on each of those aliases and on the target index.
+Your permissions on each alias must be a subset of your permissions on the target index.
 
 [Endpoint documentation](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-indices-split)
 
@@ -11402,6 +11424,8 @@ Reset an anomaly detection job.
 
 All model state and results are deleted. The job is ready to start over as if
 it had just been created.
+The job must be closed. If it is open, the request returns a `409` conflict
+error. To close it, use the close anomaly detection jobs API.
 It is not currently possible to reset multiple jobs using wildcards or a
 comma separated list.
 
