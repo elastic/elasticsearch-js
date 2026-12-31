@@ -15,6 +15,17 @@ The client supports OpenTelemetry’s [zero-code instrumentation](https://opente
 
 To start sending {{es}} trace data to your OpenTelemetry endpoint, instrument the client using the [Elastic Distribution of OpenTelemetry (EDOT) JavaScript](elastic-otel-node://reference/edot-node/index.md), or follow [OpenTelemetry’s zero-code instrumentation guide](https://opentelemetry.io/docs/zero-code/js/).
 
+### Capturing the {{es}} cluster name [otel-cluster-name]
+
+The client automatically records the {{es}} cluster name as the `db.namespace` span attribute whenever {{es}} includes it in its response headers. No client-side configuration is required.
+
+The source of the cluster name depends on your deployment:
+
+* **Elastic Cloud**: The cluster's canonical, globally unique ID, from the `X-Found-Handling-Cluster` proxy header.
+* **Self-managed {{es}} (v9.6+)**: The configured `cluster.name`, from the `Elastic-Cluster-Name` header. To enable this header, set `http.headers.cluster_name.enabled: true` in your cluster settings.
+
+If both headers are present, `X-Found-Handling-Cluster` takes precedence. If neither is present, the attribute is not set.
+
 ### Turn off OpenTelemetry collection [disable-otel]
 
 As of `@elastic/transport` version 9.1.0&mdash;or 8.10.0 when using `@elastic/elasticsearch` 8.x&mdash;you can turn off OpenTelemetry tracing in several ways.
