@@ -9,4 +9,4 @@ permissions:
   id-token: write
 jobs:
   cleanup:
-    uses: elastic/docs-actions/.github/workflows/docs-preview-cleanup.yml@3541bc8a626329d74f17e1a5bfd994f0d332046d # v1
+    uses: elastic/docs-actions/.github/workflows/docs-preview-cleanup.yml@731eb6641a78e5b271f34201fac4e7474ba23fa9 # v1
